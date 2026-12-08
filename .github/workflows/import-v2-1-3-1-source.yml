@@ -1,0 +1,132 @@
+name: Import V2.1.3.1 Lite source tree
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/import-v2-1-3-1-source.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-v2-1-3-1-source
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download and verify the published Lite archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/dengxuebin/ASR-Workflow-Multilingual/releases/download/v2_1_3_1_Lite/ASR_workflow_unified_v2_1_3_1_Lite_Public.zip" \
+            --output "$RUNNER_TEMP/asr-v2.1.3.1-lite.zip"
+          echo "297cfccc151e7b072ab6558d7f3151f2c52801467682f8e22994ad934cc9dec7  $RUNNER_TEMP/asr-v2.1.3.1-lite.zip" | sha256sum --check -
+
+      - name: Validate and import project source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import zipfile
+
+          archive = pathlib.Path(os.environ["RUNNER_TEMP"]) / "asr-v2.1.3.1-lite.zip"
+          manifest_path = pathlib.Path("SOURCE_MANIFEST_V2_1_3_1.json")
+          if manifest_path.exists():
+              print("Source manifest already exists; import is already complete.")
+              raise SystemExit(0)
+
+          allowed_suffixes = {".py", ".bat", ".cmd", ".csv", ".txt"}
+          allowed_names = {
+              "README_统一多语言ASR工作流.md",
+              "RELEASE_NOTES_V2_1_3_1.md",
+          }
+
+          imported = []
+          with zipfile.ZipFile(archive) as zf:
+              bad = zf.testzip()
+              if bad:
+                  raise RuntimeError(f"ZIP integrity check failed: {bad}")
+
+              for info in zf.infolist():
+                  name = info.filename
+                  path = pathlib.PurePosixPath(name)
+
+                  if info.is_dir():
+                      continue
+                  if path.is_absolute() or len(path.parts) != 1 or ".." in path.parts:
+                      raise RuntimeError(f"Unsafe archive path: {name}")
+
+                  # Do not publish the runnable local config (ASR_config.json).
+                  # The repository already contains the reviewed example template.
+                  if name == "ASR_config.json" or name == "README.md":
+                      continue
+                  if path.suffix.lower() not in allowed_suffixes and name not in allowed_names:
+                      continue
+
+                  data = zf.read(info)
+                  target = pathlib.Path(name)
+                  target.write_bytes(data)
+                  imported.append({
+                      "path": name,
+                      "size": len(data),
+                      "sha256": hashlib.sha256(data).hexdigest(),
+                  })
+
+          required = {"ASR_workflow.py", "ASR_workflow.bat",
+                      "ASR_三语一键测试.bat", "pipeline_english.py",
+                      "pipeline_japanese.py", "pipeline_korean.py",
+                      "audio_srt_qa.py", "asr_multilingual_bilingual.py",
+                      "plamo_local.py", "rumble_local.py"}
+          names = {item["path"] for item in imported}
+          missing = sorted(required - names)
+          if missing:
+              raise RuntimeError("Required source files missing: " + ", ".join(missing))
+
+          manifest = {
+              "release": "v2_1_3_1_Lite",
+              "archive": "ASR_workflow_unified_v2_1_3_1_Lite_Public.zip",
+              "archive_sha256": "297cfccc151e7b072ab6558d7f3151f2c52801467682f8e22994ad934cc9dec7",
+              "imported_file_count": len(imported),
+              "files": sorted(imported, key=lambda item: item["path"].lower()),
+              "notes": [
+                  "The local runtime config ASR_config.json is deliberately excluded.",
+                  "ASR_config.example.json remains the reviewed portable template at repository root.",
+                  "Model weights, executables, user media, runtime logs and caches are not included."
+              ]
+          }
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Imported {len(imported)} files.")
+          for item in sorted(imported, key=lambda item: item["path"].lower()):
+              print(f'{item["path"]}: {item["size"]} bytes')
+          PY
+
+      - name: Commit source tree to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.py' '*.bat' '*.cmd' '*.csv' '*.txt' \
+            'README_统一多语言ASR工作流.md' 'RELEASE_NOTES_V2_1_3_1.md' \
+            'SOURCE_MANIFEST_V2_1_3_1.json'
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "feat: import complete V2.1.3.1 Lite source tree"
+          git push origin HEAD:main
