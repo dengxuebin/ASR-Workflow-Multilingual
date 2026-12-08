@@ -1,0 +1,163 @@
+{
+  "release": "v2_1_3_1_Lite",
+  "archive": "ASR_workflow_unified_v2_1_3_1_Lite_Public.zip",
+  "archive_sha256": "297cfccc151e7b072ab6558d7f3151f2c52801467682f8e22994ad934cc9dec7",
+  "imported_file_count": 30,
+  "files": [
+    {
+      "path": "asr_learning.py",
+      "size": 25735,
+      "sha256": "f68690da5b0094479296359f084c849f30baaaf6af1dfe9d694b5752eeab4706"
+    },
+    {
+      "path": "asr_multilingual_bilingual.py",
+      "size": 62956,
+      "sha256": "9136c5fb94a7e2457ba5d351a6dd86ac7199a89f940784f0f4dfc052d261622f"
+    },
+    {
+      "path": "asr_v210_finalize_repair.py",
+      "size": 11403,
+      "sha256": "d22c73ce7355bdb884c0c146cc11990eea6c9ce12ba0e3245a60ae9a7bfd2a66"
+    },
+    {
+      "path": "asr_v212_repaired_bilingual.py",
+      "size": 25352,
+      "sha256": "d0fbced021e5f20aaab51533a85dbd3c67f39ce20b78df779c7f522211034b60"
+    },
+    {
+      "path": "asr_v23_auto_memory.py",
+      "size": 11932,
+      "sha256": "f93239052098dc65726454eecba7f57573af4b688f8e3eac5d1dbc1d35e71ac5"
+    },
+    {
+      "path": "asr_v23_repair.py",
+      "size": 38662,
+      "sha256": "dd6ef70b33bc7f50346ce0a9f7dd24f218f2ea0607d7fa39fb5e5389471f4948"
+    },
+    {
+      "path": "asr_v24_candidate_guard.py",
+      "size": 12331,
+      "sha256": "93132709f1a54ae607b52b9dbf2477b43f22352e332f13531aeb78af473499ee"
+    },
+    {
+      "path": "asr_v26_pipeline_diagnostics.py",
+      "size": 16423,
+      "sha256": "026eda6701095c763c5e759e7ad094809ee293237080b548bb82cdc1b272015e"
+    },
+    {
+      "path": "asr_v27_short_phrase_guard.py",
+      "size": 18426,
+      "sha256": "d420f232cb04895db305df690cdcaaca88cde63249aea24a16ab689896339dc8"
+    },
+    {
+      "path": "asr_v28_alignment_guard.py",
+      "size": 26549,
+      "sha256": "2e8df536c11c160b87262cbddd9a041f304aaa9a56a19c632d0ad34cf0ba4e06"
+    },
+    {
+      "path": "asr_v29_subtitle_integrity.py",
+      "size": 24070,
+      "sha256": "0ba1d13fb64909b9619703186b25e4d6316610a4c3386251374681fbea92901c"
+    },
+    {
+      "path": "ASR_workflow.bat",
+      "size": 1188,
+      "sha256": "e2cbfee36055dfcc6a97b32fd1780440739fd15bd75f3bdca1c37e4f0be68d0c"
+    },
+    {
+      "path": "ASR_workflow.py",
+      "size": 27629,
+      "sha256": "46191e5f4118153b834d48c0632c1dffa818a21fd6c57e98d8b1978241c5aafb"
+    },
+    {
+      "path": "ASR_三语一键测试.bat",
+      "size": 9522,
+      "sha256": "6436cf6350cddf3e3b9bb73d2b07682c54e3d787bf325ee0069e4dfb6aa51c71"
+    },
+    {
+      "path": "audio_srt_qa.py",
+      "size": 158664,
+      "sha256": "3c0513625e66ec74191f1fd0822ad02980be8e93fb8d2aab100527ea2dc5014b"
+    },
+    {
+      "path": "consensus_review.py",
+      "size": 24592,
+      "sha256": "9d8c129393e8dacba6ab15533ca4056a682dc540fc6042700731d45fe5e57bf3"
+    },
+    {
+      "path": "crispasr_live_output.py",
+      "size": 2393,
+      "sha256": "ac64b1ca5bf0b99faceef71df1b975ddb1de392c4ecc4529e8c2b9ef8c49cd5a"
+    },
+    {
+      "path": "haas_batch_transcribe_v3_1.py",
+      "size": 33509,
+      "sha256": "b1946ba76e7dcb73abbc416e0095b9aedbfaa8906310c3bb4b6e54b3fd21c75f"
+    },
+    {
+      "path": "haas_json_to_srt_v2_1.py",
+      "size": 21269,
+      "sha256": "0e34f54fd2c1b15d6b19c2d9dd87bb4da0d26cc0efa382f4a20afedbf088fd68"
+    },
+    {
+      "path": "pipeline_english.py",
+      "size": 169012,
+      "sha256": "91b7dbc08f500ab10c12e7a3cb0f08eb76e451a5765df003735f9c77a781c79a"
+    },
+    {
+      "path": "pipeline_japanese.py",
+      "size": 29989,
+      "sha256": "0a3db63d4ca5e4b064a772965438a75d36f2320ef6adff389ee493c9a5083932"
+    },
+    {
+      "path": "pipeline_korean.py",
+      "size": 70233,
+      "sha256": "e33172abe3966868f06512b921c443d0e9cc76503e99ae8e74241a58284205cb"
+    },
+    {
+      "path": "plamo_local.py",
+      "size": 27697,
+      "sha256": "6d8cac02cdaae573ea03dfeb9cc20ad340c4a9272b1f7e31497a5b464cad8074"
+    },
+    {
+      "path": "process_stream.py",
+      "size": 2866,
+      "sha256": "39a8272b1a7dd1f325604ac901c0b5a81fa695268e12bedce2000dba894a56da"
+    },
+    {
+      "path": "README_V2_1_3_1_BAT_Fix.txt",
+      "size": 832,
+      "sha256": "883584f14692a393a20a86e2b4ebda7549130f6275f7d33dec0868ead878cc8b"
+    },
+    {
+      "path": "README_统一多语言ASR工作流.md",
+      "size": 21379,
+      "sha256": "2bcd47796c3ff2255ea0283db80b915a6e2c4fed9c51d7d7dc9c16103b8680e7"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_1_3_1.md",
+      "size": 1172,
+      "sha256": "f6237b70b2bb9d3506b1012806f9f5bce036776e01cd39da3918a4d0a03a2689"
+    },
+    {
+      "path": "rumble_local.py",
+      "size": 21800,
+      "sha256": "f4ab520aeff6d8f98654baba56da056562acfecf087b35189797f4ad87b5c518"
+    },
+    {
+      "path": "rumble_smart_sampling.py",
+      "size": 25858,
+      "sha256": "0e7ac5e8af557560f66e67ad3718d2bb1a0058bbf966979973d97c4d29b11c62"
+    },
+    {
+      "path": "V210_FOCUS_RANGES.csv",
+      "size": 2027,
+      "sha256": "53d7ac410b58790a3a5333ab4586e1421e94b0faf4b8e8969413f89e2102c5e0"
+    }
+  ],
+  "notes": [
+    "The local runtime config ASR_config.json is deliberately excluded.",
+    "ASR_config.example.json remains the reviewed portable template at repository root.",
+    "Model weights, executables, user media, runtime logs and caches are not included."
+  ]
+}

@@ -1,0 +1,27 @@
+﻿media_name,start_seconds,end_seconds,tag,padding_seconds,reported_hint,issue_type
+test.mp4,49,54,original_telephone_interval_01,1.5,,missed_speech
+test.mp4,50,53,updated_telephone_short_weak_speech_01,1.5,,missed_speech
+test.mp4,63,67,original_telephone_interval_02,5.0,,missed_speech
+test.mp4,64,66,v24_short_word_weak_consonant_04,5.0,,missed_speech
+test.mp4,72,75,original_telephone_interval_03,1.5,,missed_speech
+test.mp4,72,81,v23_telephone_short_word_weak_consonant_02,5.0,,missed_speech
+test.mp4,74,76,v24_additional_missed_interval_inside_72_81,5.0,,missed_speech
+test.mp4,134,144,v23_telephone_longform_missed_speech_03,3.0,,missed_speech
+test.mp4,152,154,v24_short_word_sentence_gap_05,2.5,,missed_speech
+test.mp4,63,67,v26_diagnostic_01_03_to_01_07,5.0,,
+test.mp4,74,76,v26_diagnostic_01_14_to_01_16,5.0,,
+test.mp4,152,154,v25_improved_interval_regression_check,2.5,,
+test.mp4,82,84,v27_historical_short_word_dark_candidate,5.0,dark?,historical_phrase
+test.mp4,87,89,v27_historical_filler_you_know_candidate,5.0,you know,historical_phrase
+test.mp4,63,67,v27_recheck_tentative_improvement_01_03_to_01_07,5.0,,
+test.mp4,152,154,v27_recheck_tentative_improvement_02_32_to_02_34,2.5,,
+test.mp4,25,28,v28_believe_or_not_timing_lag,5.0,believe or not,timing_alignment
+test.mp4,33,34,v28_new_short_speech_00_00_33,3.0,,missed_speech
+test.mp4,74,76,v28_telephone_short_words_01_14_01_16,5.0,,missed_speech
+test.mp4,87,89,v28_you_know_still_missing,5.0,you know,historical_phrase
+test.mp4,152,154,v28_telephone_audio_missed_02_32_02_34,3.0,,telephone_missed_speech
+test.mp4,73,75,v29_confirmed_telephone_missed_01_13_to_01_15,5.0,,telephone_missed_speech
+test.mp4,153,154,v29_telephone_missed_02_33_to_02_34,3.0,,telephone_missed_speech
+test.mp4,25,28,v29_believe_or_not_duplicate_subtitle_check,5.0,believe or not,duplicate_check
+test.mp4,87,89,v29_well_you_know_early_ending_check,5.0,well you know,cue_truncation
+test.mp4,152,153,v210_historical_phone_candidate_ps5,4.0,PS5,historical_phrase
