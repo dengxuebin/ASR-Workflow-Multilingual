@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "threads": 8,
+  "gpu_backend": "vulkan",
+  "crispasr_home": "C:/ASR/crispasr-vulkan",
+  "llama_exe": "C:/ASR/llama-vulkan-x64/llama.exe",
+  "ffmpeg": "C:/ASR/ffmpeg/bin/ffmpeg.exe",
+  "ffprobe": "C:/ASR/ffmpeg/bin/ffprobe.exe",
+  "learning_dir": "C:/ASR/crispasr-vulkan/output/_ASR_workflow_learning",
+  "models": {
+    "parakeet": "C:/ASR/crispasr-vulkan/models/parakeet-tdt-0.6b-v3-q8_0.gguf",
+    "vad": "C:/ASR/crispasr-vulkan/models/ggml-silero-v6.2.0.bin",
+    "whisper": "C:/ASR/crispasr-vulkan/models/ggml-large-v3-turbo-q5_0.bin",
+    "rumble": "C:/ASR/crispasr-vulkan/models/rumble-2-flash-q4_k.gguf",
+    "translation": "C:/ASR/crispasr-vulkan/models/plamo-3-translate-0.8b-Q4_K_M.gguf",
+    "haas_ja": "C:/ASR/crispasr-vulkan/models/haas-ja-v1.0-q8_0.gguf"
+  },
+  "translation": {
+    "auto_repair": true,
+    "auto_repair_rounds": 3,
+    "context_cues": 2,
+    "request_timeout_seconds": 180,
+    "per_cue_retries": 3,
+    "llama_context_size": 8192,
+    "llama_gpu_layers": 99
+  }
+}
