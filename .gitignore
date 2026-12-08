@@ -1,0 +1,33 @@
+# Model weights and local runtime binaries
+*.gguf
+*.ggml
+*.bin
+*.dll
+*.exe
+
+# Local media and generated audio/subtitles
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wav
+*.mp3
+*.flac
+*.srt
+*.vtt
+
+# Runtime output, logs, cache and local learning data
+output/
+logs/
+_work/
+*_qa_runs/
+_ASR_workflow_learning/
+__pycache__/
+*.py[cod]
+*.log
+*.runtime.json
+*.tmp
+
+# Local test media
+test_media/*
+!test_media/.gitkeep
