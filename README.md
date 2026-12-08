@@ -1,14 +1,16 @@
 # 统一多语言本地 ASR 工作流（英语 / 日语 / 韩语）
 
-**当前发布包：V2.1.3.1 Lite**
+**当前版本：V2.1.3.1 Lite**
 
 本项目提供 Windows 本地字幕工作流：语音识别 → QA/Rumble 交叉核对 → 修复与补漏 → 简体中文翻译 → 中文在上、原文在下的双语 SRT。
 
-## 下载
+## 项目文档
 
-- [V2.1.3.1 Lite 完整 ZIP](ASR_workflow_unified_v2_1_3_1_Lite.zip)
 - [完整安装与参数说明](README_统一多语言ASR工作流.md)
 - [V2.1.3.1 发布说明](RELEASE_NOTES_V2_1_3_1.md)
+- [通用配置模板](ASR_config.example.json)
+
+> 当前仓库已发布项目说明和配置模板。V2.1.3.1 完整 ZIP 尚未作为 GitHub Release 附件上传；可从本次对话提供的下载文件获取。
 
 ## 支持语言
 
@@ -20,9 +22,9 @@
 
 ## 快速开始
 
-1. 下载 ZIP 并解压到 `ASR_workbench` 文件夹。
+1. 获取 V2.1.3.1 Lite ZIP 并解压到 `ASR_workbench` 文件夹。
 2. 安装 Python 3.10+、FFmpeg，以及工作流需要的 CrispASR、llama.cpp 和模型权重。模型文件不随本仓库分发。
-3. 按本机路径编辑 `ASR_config.json`。默认值 `C:\ASR\...` 仅作示例。
+3. 复制 `ASR_config.example.json` 为 `ASR_config.json`，按本机路径编辑。默认值 `C:\ASR\...` 仅作示例。
 4. 在 CMD 中执行：
 
 ```cmd
@@ -39,7 +41,7 @@ ASR_workflow.bat "C:\Videos\sample.mp4" Korean --thread 8
 
 ## 重要说明
 
-- 本仓库/ZIP 不包含模型权重、CrispASR、llama.cpp、Vulkan DLL、FFmpeg、用户视频或运行日志。
+- 项目不包含模型权重、CrispASR、llama.cpp、Vulkan DLL、FFmpeg、用户视频或运行日志。
 - 具体模型的下载来源、再分发条件和使用限制请分别遵循上游项目及模型许可。
 - 自动质量检查不等于人工语义校对，不能保证 ASR 完全无漏听或翻译完全无误。
-- 仓库当前提供打包的源代码 ZIP 和使用说明；尚未附带独立安装器。
+- 当前仓库尚未附带独立安装器，也未指定开源许可证。
