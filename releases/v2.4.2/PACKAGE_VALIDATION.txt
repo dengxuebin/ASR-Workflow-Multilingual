@@ -1,0 +1,39 @@
+ASR Workflow Unified V2.4.2 Lite — Heartbeat Update Validation
+Build date: 2026-12-10
+
+Package: ASR_workflow_unified_v2_4_2_Lite.zip
+Package type: trimmed complete standalone Lite
+Files: 19 (13 Python runtime modules, 3 BAT, 1 config template, README, package manifest)
+Archive size: 159616 bytes
+SHA256: 0f31f4a10052d0b288de5d89d241d2a060d7774d3a8e07b809541aac0ec182ce
+
+Size comparison:
+- Previous trimmed V2.4.1 package: 157364 bytes
+- V2.4.2 package: 159616 bytes (+1.43%)
+- Previous pre-trim full package reference: 380805 bytes
+- V2.4.2 remains 58.08% smaller than the original full package
+
+Checks:
+- PASS: all 13 shipped Python runtime modules compile.
+- PASS: ASR_workflow.py --version reports ASR_workflow 2.4.2.
+- PASS: CLI help and subtitle-style parameters.
+- PASS: 31 regression and heartbeat tests passed.
+- PASS: inner ASR subprocess heartbeat appears in console and per-model log.
+- PASS: outer workflow heartbeat appears in console and workflow console log.
+- PASS: CR progress forwarding remains intact and idle callbacks trigger while the child is silent.
+- PASS: manifest file hashes and byte-size values match the extracted files.
+- PASS: ZIP CRC; 19 unique paths; no test files or .log files included.
+- PASS: three-language 3-minute BAT is included.
+
+Important behavior:
+- CrispASR real progress is forwarded when a backend emits it.
+- Model-process heartbeat: 15 seconds with no output.
+- Whole-workflow heartbeat: 60 seconds with no output.
+- Environment overrides: ASR_PROGRESS_HEARTBEAT_SECONDS and ASR_WORKFLOW_HEARTBEAT_SECONDS.
+- A heartbeat is elapsed-time status, not a completion percentage or ETA.
+- No forced chunking was added to Cohere V2.
+
+Not performed:
+- Native Windows CMD/BAT run.
+- Real Intel Arc/Vulkan long-form Cohere V2 inference.
+- Backend-reported Cohere V2 percentage progress; current single-call path does not expose a usable intermediate callback.

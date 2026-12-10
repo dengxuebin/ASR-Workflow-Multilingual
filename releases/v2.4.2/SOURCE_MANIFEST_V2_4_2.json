@@ -1,0 +1,29 @@
+{
+  "product": "ASR Workflow Unified V2.4.2 Lite",
+  "version": "2.4.2",
+  "package_type": "trimmed_complete_standalone_lite",
+  "base_package": "V2.4.1 trimmed complete Lite",
+  "processing_identity_compatibility": "2.3.3",
+  "archive": {
+    "name": "ASR_workflow_unified_v2_4_2_Lite.zip",
+    "size_bytes": 159616,
+    "sha256": "0f31f4a10052d0b288de5d89d241d2a060d7774d3a8e07b809541aac0ec182ce"
+  },
+  "file_count": 19,
+  "progress_feedback": {
+    "model_process_idle_heartbeat_seconds_default": 15,
+    "whole_workflow_idle_heartbeat_seconds_default": 60,
+    "environment_overrides": [
+      "ASR_PROGRESS_HEARTBEAT_SECONDS",
+      "ASR_WORKFLOW_HEARTBEAT_SECONDS"
+    ],
+    "note": "Heartbeat reports running state and elapsed time only; it is not a completion percentage or ETA."
+  },
+  "validation": {
+    "tests_passed": 31,
+    "python_runtime_modules_compiled": 13,
+    "zip_crc": "PASS",
+    "windows_cmd_native": "NOT_PERFORMED",
+    "real_intel_arc_vulkan": "NOT_PERFORMED"
+  }
+}
