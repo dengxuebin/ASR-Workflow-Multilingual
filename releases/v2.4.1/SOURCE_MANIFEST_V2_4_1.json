@@ -1,0 +1,19 @@
+{
+  "product": "ASR Workflow Unified V2.4.1 Progress Hotfix",
+  "version": "2.4.1",
+  "base_version": "2.4.0",
+  "identity_compat_version": "2.3.3",
+  "package": {
+    "name": "ASR_workflow_v2_4_1_Progress_Hotfix.zip",
+    "size_bytes": 38454,
+    "sha256": "dd044afd3f7554467ef13e2c01f9e0dd170b73e20386f53ed63a7810302e285b",
+    "zip_crc": "passed",
+    "asset_attached_to_release": false
+  },
+  "files": [
+    {"name":"ASR_workflow.py","size_bytes":105196,"sha256":"8289797f00a61de7fc47c4cc92426132edb54a4ed8827d888e6c7bf4e062b84b"},
+    {"name":"ASR_workflow.bat","size_bytes":1619,"sha256":"a3e416bc35bb618128ea4d5304589eda891750182923c8f51dec2f536e46f9d4"},
+    {"name":"run_logged.py","size_bytes":14603,"sha256":"d2812e4471940ba7f4fd3ec3aa3b39db310d2704d7e4d3897817abfffe7f1fab"},
+    {"name":"process_stream.py","size_bytes":3842,"sha256":"212b39d6ad96eb55de8857021e4f2a914dcbffbf8d3c5669fa6744d54823f537"}
+  ]
+}

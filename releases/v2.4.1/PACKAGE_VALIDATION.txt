@@ -1,0 +1,18 @@
+ASR Workflow Unified V2.4.1 progress hotfix package validation
+
+ZIP file exists locally: PASS
+ZIP CRC check: PASS
+Duplicate archive paths: none
+Members:
+  ASR_workflow.py
+  ASR_workflow.bat
+  run_logged.py
+  process_stream.py
+  README_V2_4_1_PROGRESS_HOTFIX.md
+  BUILD_VERIFICATION_V2_4_1.md
+  SOURCE_MANIFEST_V2_4_1.json
+
+ZIP size: 38454 bytes
+SHA256: dd044afd3f7554467ef13e2c01f9e0dd170b73e20386f53ed63a7810302e285b
+
+Publication note: The repository release branch has been staged. The binary ZIP has not been attached to GitHub Releases because the current GitHub connector has no binary release-asset upload action. See UPLOAD_RELEASE_ASSET_MANUALLY.md.
