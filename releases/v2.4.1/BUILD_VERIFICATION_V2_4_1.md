@@ -1,31 +1,26 @@
-# V2.4.1 Progress Hotfix — Build Verification
+# V2.4.1 Lite 完整版构建与验证记录
 
-## Runtime changes
+## 构建组成
+- 基线：V2.4.0 Lite 完整包。
+- 合入 V2.4.1 Hotfix 的四个运行文件：`ASR_workflow.py`、`ASR_workflow.bat`、`run_logged.py`、`process_stream.py`。
+- 示例配置及配置合并工具版本标记更新为 2.4.1。
+- `IDENTITY_COMPAT_VERSION` 保持 `2.3.3`，ASR / 音频 / VAD / QA 处理身份不变。
 
-- `ASR_workflow.py`: version bumped to 2.4.1; unified CrispASR ASR commands include `-pp`; inner child-process output forwarding uses immediate chunk reads and preserves raw CR updates on the console.
-- `run_logged.py`: outer diagnostics wrapper preserves raw CR updates on the console and writes normalized progress history to the log.
-- `process_stream.py`: adds shared `forward_process_output()` helper used by both layers.
-- `ASR_workflow.bat`: displays V2.4.1 after completion.
+## 自动化检查
+- PASS：完整 Lite 目录 39 个 Python 文件编译。
+- PASS：`ASR_workflow.py --version` 返回 `ASR_workflow 2.4.1`。
+- PASS：CLI help 显示所有字幕样式参数。
+- PASS：V2.4.0 基线回归测试 25 项通过。
+- PASS：新增 V2.4.1 进度专项测试 4 项通过；总计 29 项通过。
+- PASS：Cohere V2、SenseVoice 和 Parakeet 命令均且仅含一个 `-pp`。
+- PASS：CR 更新在分块读取中保留原始控制台刷新，并在日志中变成独立可搜索行。
+- PASS：内层、外层流程均调用共享 `forward_process_output()`。
+- PASS：配置合并工具更新配置版本标记，并保留用户设置、只补缺失默认项。
+- PASS：ZIP CRC、文件路径唯一性和 SHA256 检查。
 
-## Tests
-
-- PASS: V2.4.1 `ASR_workflow.py --version`.
-- PASS: `ASR_workflow.py --help`.
-- PASS: Python bytecode compilation for all runtime modules.
-- PASS: model command builder includes exactly one `-pp` for Cohere V2, SenseVoice and Parakeet.
-- PASS: CR-only progress updates split across pipe reads are preserved in console output.
-- PASS: CR-only progress updates are expanded to searchable lines in saved logs.
-- PASS: both inner and outer workflow process readers use the shared live forwarder; no LF-only line iteration remains in the main ASR command path.
-- PASS: full V2.4.0 regression test suite plus progress-specific tests.
-- PASS: upgrade patch ZIP CRC and SHA-256.
-
-## Not performed
-
-- No actual CrispASR Windows/Vulkan model run in this build environment.
-- No native Windows CMD console rendering test; the next local run verifies visual progress display.
-
-## Compatibility
-
-- `IDENTITY_COMPAT_VERSION` remains `2.3.3`.
-- No ASR model, audio processing, decoding, VAD, QA or translation algorithm was changed; existing checkpoints remain compatible.
-- `ASR_config.json` is neither included nor overwritten.
+## 未执行
+- 未在真实 Intel Arc / Vulkan 环境执行长视频 ASR。
+- 未在原生 Windows CMD 中实测控制台进度条视觉刷新。
+- 未执行真实 PLaMo GGUF 推理或三语媒体端到端运行。
+- 未在实际 Windows 桌面验证 Win32 虚拟桌面截图捕获。
+- 进度粒度依赖后端分段，不是精确音频百分比；翻译语义仍有启发式检查的限制。

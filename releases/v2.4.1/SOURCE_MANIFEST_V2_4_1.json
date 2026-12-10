@@ -1,19 +1,22 @@
 {
-  "product": "ASR Workflow Unified V2.4.1 Progress Hotfix",
+  "product": "ASR Workflow Unified V2.4.1 Lite Full Package",
   "version": "2.4.1",
-  "base_version": "2.4.0",
-  "identity_compat_version": "2.3.3",
-  "package": {
-    "name": "ASR_workflow_v2_4_1_Progress_Hotfix.zip",
-    "size_bytes": 38454,
-    "sha256": "dd044afd3f7554467ef13e2c01f9e0dd170b73e20386f53ed63a7810302e285b",
-    "zip_crc": "passed",
-    "asset_attached_to_release": false
+  "package_type": "complete_standalone_lite_distribution",
+  "base_package": "ASR_workflow_unified_v2_4_0_Lite.zip",
+  "merged_hotfix": "ASR_workflow_v2_4_1_Progress_Hotfix.zip",
+  "archive": {
+    "name": "ASR_workflow_unified_v2_4_1_Lite.zip",
+    "size_bytes": 380805,
+    "sha256": "7d22172ad9b4c277ac077d52ca40c60224561d49e59656fff6f98a17b9037b2a",
+    "members": 79
   },
-  "files": [
-    {"name":"ASR_workflow.py","size_bytes":105196,"sha256":"8289797f00a61de7fc47c4cc92426132edb54a4ed8827d888e6c7bf4e062b84b"},
-    {"name":"ASR_workflow.bat","size_bytes":1619,"sha256":"a3e416bc35bb618128ea4d5304589eda891750182923c8f51dec2f536e46f9d4"},
-    {"name":"run_logged.py","size_bytes":14603,"sha256":"d2812e4471940ba7f4fd3ec3aa3b39db310d2704d7e4d3897817abfffe7f1fab"},
-    {"name":"process_stream.py","size_bytes":3842,"sha256":"212b39d6ad96eb55de8857021e4f2a914dcbffbf8d3c5669fa6744d54823f537"}
+  "processing_identity_compatibility": "2.3.3",
+  "source_langs": ["en", "ja", "ko"],
+  "target_lang": "zh-hans",
+  "full_file_hash_manifest": "SOURCE_MANIFEST_V2_4_1.json (inside the ZIP)",
+  "notes": [
+    "Complete V2.4.0 Lite package with V2.4.1 progress changes overlaid.",
+    "Does not require a previous V2.4.0 installation.",
+    "The ZIP excludes personal ASR_config.json, media, model weights, and external runtime binaries."
   ]
 }

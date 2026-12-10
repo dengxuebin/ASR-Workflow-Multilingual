@@ -1,19 +1,17 @@
-# Complete the V2.4.1 GitHub Release Asset
+# Upload the V2.4.1 Full Lite Package to GitHub Releases
 
-This repository branch contains the release metadata and checksum, but the GitHub connector used to publish it cannot upload binary release assets.
+The release package to attach is the **complete** archive:
 
-To finish the release using the GitHub web interface:
+`ASR_workflow_unified_v2_4_1_Lite.zip`
 
-1. Open https://github.com/dengxuebin/ASR-Workflow-Multilingual/releases
-2. Select **Draft a new release**.
-3. Create tag `v2_4_1_Progress_Hotfix` targeting branch `release/v2.4.1`.
-4. Set the release title to **ASR Workflow Unified V2.4.1 — Progress Display Hotfix**.
-5. Attach `ASR_workflow_v2_4_1_Progress_Hotfix.zip` from the build/download location.
-6. Optionally attach `ASR_workflow_v2_4_1_Progress_Hotfix.zip.sha256`.
-7. Use `RELEASE_NOTES_V2_4_1.md` as the release description and publish.
+It is built from the V2.4.0 full Lite package plus the V2.4.1 live-progress changes. Do not attach the small `ASR_workflow_v2_4_1_Progress_Hotfix.zip` as the main V2.4.1 release artifact.
 
-Before publishing, verify the ZIP SHA-256 equals:
+Attach the adjacent checksum file as an optional second asset:
 
-`dd044afd3f7554467ef13e2c01f9e0dd170b73e20386f53ed63a7810302e285b`
+`ASR_workflow_unified_v2_4_1_Lite.zip.sha256`
 
-The build report states that native Windows CMD rendering and real CrispASR/Intel Arc/Vulkan inference remain to be verified locally.
+Suggested GitHub release title: **ASR Workflow Unified V2.4.1 Lite — Full Package**
+
+Suggested tag: `v2_4_1_Lite`
+
+The binary ZIP is not yet attached to a GitHub Release asset. The connected repository interface in this session can update source files and branch documentation, but it does not expose the GitHub Release asset-upload operation. Upload the supplied complete ZIP in the repository's Releases page to finish the binary release.
