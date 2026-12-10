@@ -1,19 +1,40 @@
-ASR Workflow Unified V2.4.1 Lite complete package validation
+ASR Workflow Unified V2.4.1 Lite - Trimmed Complete Package Validation
 Build date: 2026-12-10
 
-Base: V2.4.0 full Lite package
-Merged process hotfix: V2.4.1 live progress updates
-Package type: complete standalone Lite; no prior V2.4.0 install required
+Package: ASR_workflow_unified_v2_4_1_Lite.zip
+Type: Complete standalone Lite package (V2.4.0 full runtime + V2.4.1 progress fix)
+Files: 19 total (13 Python modules, 3 BAT files, 1 JSON config template, 1 README, 1 package manifest)
+Archive size: 157364 bytes
+SHA256: 2866340fb105e830bec3e15fc2a5a0c033053e660d01bef400aa0db281362252
+Previous V2.4.1 full archive size: 380805 bytes
+Size reduction: 58.7%
 
-Python files compiled: 39 PASS
-ASR_workflow.py --version: ASR_workflow 2.4.1 PASS
-CLI help and subtitle style parameter presence: PASS
-Regression + progress-specific tests: 29 passed
-ZIP CRC: PASS; duplicate paths: none
-Archive members: 79
-SHA256: 7d22172ad9b4c277ac077d52ca40c60224561d49e59656fff6f98a17b9037b2a
+Automated checks:
+- PASS: 13 shipped Python modules compile.
+- PASS: ASR_workflow.py --version reports ASR_workflow 2.4.1.
+- PASS: ASR_workflow.py --help.
+- PASS: 29 V2.4.0 regression + V2.4.1 progress tests.
+- PASS: package manifest hashes and byte sizes for all 18 listed files (manifest does not hash itself).
+- PASS: three-language 3-minute BAT static checks; it extracts all three samples before running all three workflows.
+- PASS: FFmpeg stream-copy smoke test using generated synthetic media; extracted sample duration was 180.011 seconds.
+- PASS: ZIP CRC; 19 unique archive paths; no duplicate names.
+
+Package pruning:
+- Removed historical patch instructions and release notes from the install archive.
+- Removed legacy stand-alone language pipelines not invoked by the unified V2.4.1 entrypoint.
+- Removed developer test scripts and test-output logs from the install archive.
+- Removed duplicate manuals/manifests and Cmder completion helper files.
+- Retained runtime import closure of ASR_workflow.py, run_logged.py, audio_srt_qa.py and configuration merge utility.
+
+Three-language 3-minute test launcher:
+- ASR_三语一键测试_3分钟.bat
+- Inputs: english.mp4, japan.mp4, korea.mp4 in test_media by default.
+- Default sample start: 00:01:00; sample length: 180 seconds.
+- Writes MKV stream-copy samples to _ASR_test_clips_3min.
+- FFprobe accepts 178-182 seconds to allow packet/keyframe timestamp boundaries; a clearly short or long clip is rejected.
+- Extracts all three first, then runs English, Japanese, Korean workflows sequentially and writes a summary.
 
 Not performed:
-- Native Windows CMD progress rendering test.
-- Real CrispASR / Intel Arc / Vulkan end-to-end inference.
-- Real PLaMo GGUF inference.
+- Native Windows CMD execution of the BAT launcher.
+- Real ASR/PLaMo end-to-end inference on Intel Arc/Vulkan.
+- Full three-language media processing on a Windows host.

@@ -1,26 +1,30 @@
-# V2.4.1 Lite 完整版构建与验证记录
+# V2.4.1 Lite 精简完整包 — 构建与验证
 
 ## 构建组成
-- 基线：V2.4.0 Lite 完整包。
-- 合入 V2.4.1 Hotfix 的四个运行文件：`ASR_workflow.py`、`ASR_workflow.bat`、`run_logged.py`、`process_stream.py`。
-- 示例配置及配置合并工具版本标记更新为 2.4.1。
-- `IDENTITY_COMPAT_VERSION` 保持 `2.3.3`，ASR / 音频 / VAD / QA 处理身份不变。
+- 基线：V2.4.0 Lite 完整运行时。
+- 合入：V2.4.1 进度修复文件。
+- 完整 ZIP 独立安装，无需先装 V2.4.0。
+- 包体 19 个文件：13 个 Python 模块、3 个 BAT、1 个 JSON 配置模板、README、PACKAGE_MANIFEST。
+- 保留统一入口所需依赖、配置合并工具和三语 3 分钟测试入口；移除旧流程、历史文档、测试脚本 / 日志和 Cmder 辅助文件。
 
-## 自动化检查
-- PASS：完整 Lite 目录 39 个 Python 文件编译。
-- PASS：`ASR_workflow.py --version` 返回 `ASR_workflow 2.4.1`。
-- PASS：CLI help 显示所有字幕样式参数。
-- PASS：V2.4.0 基线回归测试 25 项通过。
-- PASS：新增 V2.4.1 进度专项测试 4 项通过；总计 29 项通过。
-- PASS：Cohere V2、SenseVoice 和 Parakeet 命令均且仅含一个 `-pp`。
-- PASS：CR 更新在分块读取中保留原始控制台刷新，并在日志中变成独立可搜索行。
-- PASS：内层、外层流程均调用共享 `forward_process_output()`。
-- PASS：配置合并工具更新配置版本标记，并保留用户设置、只补缺失默认项。
-- PASS：ZIP CRC、文件路径唯一性和 SHA256 检查。
+## 检查结果
+- PASS：13 个发布 Python 模块编译。
+- PASS：`ASR_workflow.py --version` → `ASR_workflow 2.4.1`。
+- PASS：`ASR_workflow.py --help`。
+- PASS：V2.4.0 回归 + V2.4.1 进度专项测试，共 29 项。
+- PASS：包内 18 个非自引用文件的大小与 SHA256 校验。
+- PASS：三语 3 分钟 BAT 静态检查，先抽取三份片段，再运行三语工作流。
+- PASS：等效 FFmpeg stream-copy 冒烟测试，样本时长 180.011 秒。
+- PASS：ZIP CRC、19 个路径唯一。
+
+## 安装包摘要
+- 文件：`ASR_workflow_unified_v2_4_1_Lite.zip`
+- 大小：157364 bytes
+- SHA256：`2866340fb105e830bec3e15fc2a5a0c033053e660d01bef400aa0db281362252`
+- 相比旧完整包 380,805 bytes，减少约 58.7%。
 
 ## 未执行
-- 未在真实 Intel Arc / Vulkan 环境执行长视频 ASR。
-- 未在原生 Windows CMD 中实测控制台进度条视觉刷新。
+- 未在原生 Windows CMD 中运行三语 BAT。
+- 未执行真实 Intel Arc / Vulkan ASR 长视频任务。
 - 未执行真实 PLaMo GGUF 推理或三语媒体端到端运行。
-- 未在实际 Windows 桌面验证 Win32 虚拟桌面截图捕获。
-- 进度粒度依赖后端分段，不是精确音频百分比；翻译语义仍有启发式检查的限制。
+- 未在 Windows 桌面执行 Win32 虚拟桌面截图验证。

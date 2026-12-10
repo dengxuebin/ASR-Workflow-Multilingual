@@ -1,22 +1,122 @@
 {
-  "product": "ASR Workflow Unified V2.4.1 Lite Full Package",
+  "product": "ASR Workflow Unified V2.4.1 Lite",
   "version": "2.4.1",
-  "package_type": "complete_standalone_lite_distribution",
-  "base_package": "ASR_workflow_unified_v2_4_0_Lite.zip",
-  "merged_hotfix": "ASR_workflow_v2_4_1_Progress_Hotfix.zip",
+  "package_type": "trimmed_complete_standalone_lite",
+  "base": "V2.4.0 Lite complete runtime",
+  "hotfix": "V2.4.1 CrispASR progress forwarding merged",
   "archive": {
     "name": "ASR_workflow_unified_v2_4_1_Lite.zip",
-    "size_bytes": 380805,
-    "sha256": "7d22172ad9b4c277ac077d52ca40c60224561d49e59656fff6f98a17b9037b2a",
-    "members": 79
+    "size_bytes": 157364,
+    "sha256": "2866340fb105e830bec3e15fc2a5a0c033053e660d01bef400aa0db281362252"
   },
-  "processing_identity_compatibility": "2.3.3",
-  "source_langs": ["en", "ja", "ko"],
-  "target_lang": "zh-hans",
-  "full_file_hash_manifest": "SOURCE_MANIFEST_V2_4_1.json (inside the ZIP)",
-  "notes": [
-    "Complete V2.4.0 Lite package with V2.4.1 progress changes overlaid.",
-    "Does not require a previous V2.4.0 installation.",
-    "The ZIP excludes personal ASR_config.json, media, model weights, and external runtime binaries."
-  ]
+  "file_count": 19,
+  "manifest_excludes_itself": true,
+  "files": [
+    {
+      "path": "ASR_config.example.json",
+      "size_bytes": 2474,
+      "sha256": "80b4ce562041f099d66451ac7eb915b4f8c9d78d7b47792cd219d46d57e1c824"
+    },
+    {
+      "path": "ASR_workflow.bat",
+      "size_bytes": 1619,
+      "sha256": "a3e416bc35bb618128ea4d5304589eda891750182923c8f51dec2f536e46f9d4"
+    },
+    {
+      "path": "ASR_workflow.py",
+      "size_bytes": 105196,
+      "sha256": "8289797f00a61de7fc47c4cc92426132edb54a4ed8827d888e6c7bf4e062b84b"
+    },
+    {
+      "path": "ASR_三语一键测试_3分钟.bat",
+      "size_bytes": 10672,
+      "sha256": "3b9f01e3339f22a8ba6e8e775c089b1241f2d6a6e562dccc5ce3b58a76740b1b"
+    },
+    {
+      "path": "MERGE_V2_4_DEFAULTS.bat",
+      "size_bytes": 425,
+      "sha256": "a6d1dd4b27d90bc206cd14448a237001d0f575190c41df23f82f5b40e01bcb9c"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 10810,
+      "sha256": "b4b8488166822126f1063ee6f5ee2cfd31817c9839d5a5839f57f4b3d5054e72"
+    },
+    {
+      "path": "asr_learning.py",
+      "size_bytes": 25735,
+      "sha256": "f68690da5b0094479296359f084c849f30baaaf6af1dfe9d694b5752eeab4706"
+    },
+    {
+      "path": "asr_multilingual_bilingual.py",
+      "size_bytes": 67454,
+      "sha256": "764bd054c6c550790475064c31d24914618885f3651e49a7a9a31a7bad841cc1"
+    },
+    {
+      "path": "audio_srt_qa.py",
+      "size_bytes": 158664,
+      "sha256": "3c0513625e66ec74191f1fd0822ad02980be8e93fb8d2aab100527ea2dc5014b"
+    },
+    {
+      "path": "consensus_review.py",
+      "size_bytes": 24592,
+      "sha256": "9d8c129393e8dacba6ab15533ca4056a682dc540fc6042700731d45fe5e57bf3"
+    },
+    {
+      "path": "merge_config_v24.py",
+      "size_bytes": 1621,
+      "sha256": "1bec23e781ab3ad1839f431d496ff825bde63dd7cdff2fc9b8ae638784bccc5c"
+    },
+    {
+      "path": "multilingual_translation_self_repair.py",
+      "size_bytes": 25517,
+      "sha256": "10d305f59763199c19b25707042afae6d38d76acd610dbae27c6c2a388302449"
+    },
+    {
+      "path": "plamo_local.py",
+      "size_bytes": 27697,
+      "sha256": "6d8cac02cdaae573ea03dfeb9cc20ad340c4a9272b1f7e31497a5b464cad8074"
+    },
+    {
+      "path": "process_stream.py",
+      "size_bytes": 3856,
+      "sha256": "dd0bc57b7bccd898407078042aa11728903d802e75e71b757975f6f15136c488"
+    },
+    {
+      "path": "rumble_local.py",
+      "size_bytes": 21800,
+      "sha256": "f4ab520aeff6d8f98654baba56da056562acfecf087b35189797f4ad87b5c518"
+    },
+    {
+      "path": "rumble_smart_sampling.py",
+      "size_bytes": 25858,
+      "sha256": "0e7ac5e8af557560f66e67ad3718d2bb1a0058bbf966979973d97c4d29b11c62"
+    },
+    {
+      "path": "run_logged.py",
+      "size_bytes": 14603,
+      "sha256": "d2812e4471940ba7f4fd3ec3aa3b39db310d2704d7e4d3897817abfffe7f1fab"
+    },
+    {
+      "path": "subtitle_style.py",
+      "size_bytes": 7008,
+      "sha256": "3530dfd17f06ee5ff7c88de0a623ffd9de6cda9167124872ea8956be160962ee"
+    }
+  ],
+  "excluded_categories": [
+    "historical release notes and patch instructions",
+    "legacy stand-alone pipelines not called by the unified entrypoint",
+    "developer test scripts and test output",
+    "duplicated README and historical manifests",
+    "Cmder completion helpers"
+  ],
+  "validation": {
+    "python_modules_compiled": 13,
+    "tests_passed": 29,
+    "cli_version_help": "pass",
+    "ffmpeg_stream_copy_smoke_test_duration_seconds": 180.011,
+    "zip_crc": "pass",
+    "windows_cmd_native_test": "not performed",
+    "real_intel_arc_vulkan_end_to_end": "not performed"
+  }
 }
