@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Serial multi-file launcher for the existing ASR_workflow.py pipeline."""
+from __future__ import annotations
+import argparse, datetime as dt, glob, json, os, subprocess, sys, time
+from pathlib import Path
+
+VERSION = "2.5.31"
+ROOT = Path(__file__).resolve().parent
+WORKFLOW = ROOT / "ASR_workflow.py"
+DEFAULT_EXTENSIONS = {
+    ".mkv", ".mp4", ".mov", ".avi", ".webm", ".m4v", ".mpg", ".mpeg",
+    ".wmv", ".flv", ".ts", ".m2ts", ".mp3", ".wav", ".m4a", ".flac",
+    ".aac", ".ogg", ".opus", ".wma", ".aiff", ".aif",
+}
+LANGUAGES = {
+    "en": "English", "english": "English", "英文": "English", "英语": "English",
+    "ja": "Japanese", "japanese": "Japanese", "日文": "Japanese", "日语": "Japanese",
+    "ko": "Korean", "korean": "Korean", "韩文": "Korean", "韩语": "Korean",
+}
+
+def language_value(value):
+    result = LANGUAGES.get(str(value).strip().lower())
+    if not result:
+        raise argparse.ArgumentTypeError("语言必须是 English、Japanese 或 Korean，也可用 en/ja/ko")
+    return result
+
+def parse_extensions(value):
+    parts = value.split(",") if isinstance(value, str) else list(value)
+    result = {("." + p.strip().lower().lstrip(".")) if p.strip() != "*" else "*" for p in parts if p.strip()}
+    if not result:
+        raise ValueError("扩展名列表不能为空")
+    return result
+
+def _allowed(path, extensions):
+    return "*" in extensions or path.suffix.lower() in extensions
+
+def collect_media_files(sources, extensions=None, recursive=False):
+    """Expand folders, explicit files and wildcard sources; deduplicate and sort."""
+    allowed = extensions or DEFAULT_EXTENSIONS
+    found, unmatched = {}, []
+    for raw in sources:
+        raw = str(raw).strip().strip('"')
+        if not raw:
+            continue
+        source = Path(raw).expanduser()
+        if source.is_file():
+            p = source.resolve()
+            found.setdefault(os.path.normcase(str(p)), p)
+            continue
+        if source.is_dir():
+            iterator = source.rglob("*") if recursive else source.iterdir()
+            matches = [p for p in iterator if p.is_file() and _allowed(p, allowed)]
+        elif glob.has_magic(raw):
+            if recursive and "**" not in raw and source.parent.is_dir() and not glob.has_magic(str(source.parent)):
+                matches = [p for p in source.parent.rglob(source.name) if p.is_file() and _allowed(p, allowed)]
+            else:
+                matches = [Path(p) for p in glob.glob(raw, recursive=True)
+                           if Path(p).is_file() and _allowed(Path(p), allowed)]
+        else:
+            unmatched.append(raw)
+            continue
+        if not matches:
+            unmatched.append(raw)
+        for p in matches:
+            p = p.resolve()
+            found.setdefault(os.path.normcase(str(p)), p)
+    return sorted(found.values(), key=lambda p: str(p).casefold()), unmatched
+
+def build_parser():
+    p = argparse.ArgumentParser(
+        prog="ASR_batch.bat",
+        description="批量调度文件、文件夹或通配符；每个文件独立调用原 ASR_workflow.py，默认串行。",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        epilog=("示例：\n"
+                '  ASR_batch.bat "D:\\Videos" --language Japanese --recursive -- --thread 8\n'
+                '  ASR_batch.bat "D:\\Videos\\a*.mkv" --language Japanese -- --thread 8\n'
+                '  ASR_batch.bat "D:\\Videos\\*.mkv" "E:\\Archive\\*.mp4" --language English -- --thread 8\n'
+                "单文件工作流参数写在分隔符 -- 之后。"))
+    p.add_argument("sources", nargs="+", help="一个或多个文件、目录或通配符")
+    p.add_argument("--language", required=True, type=language_value, help="English/Japanese/Korean 或 en/ja/ko")
+    p.add_argument("--recursive", action="store_true", help="递归扫描子目录")
+    p.add_argument("--extensions", default=",".join(sorted(DEFAULT_EXTENSIONS)),
+                   help="目录/通配符扫描的扩展名，逗号分隔；* 表示全部扩展名")
+    p.add_argument("--stop-on-error", action="store_true", help="遇到首个失败后停止；默认继续")
+    p.add_argument("--dry-run", action="store_true", help="只显示匹配结果和命令，不启动模型")
+    p.add_argument("--report-dir", default="", help="JSON 汇总报告目录；默认是本包 logs")
+    p.add_argument("--version", action="version", version=f"ASR_batch {VERSION}")
+    return p
+
+def _write_report(path, data):
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8-sig")
+        return True
+    except OSError as exc:
+        print(f"警告：批处理报告写入失败：{path} ({exc})", file=sys.stderr)
+        return False
+
+def main(argv=None):
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if "--" in raw:
+        i = raw.index("--")
+        batch_args, workflow_args = raw[:i], raw[i + 1:]
+    else:
+        batch_args, workflow_args = raw, []
+    parser = build_parser()
+    args = parser.parse_args(batch_args)
+    if not WORKFLOW.is_file():
+        print(f"ERROR：找不到单文件工作流：{WORKFLOW}", file=sys.stderr)
+        return 2
+    try:
+        extensions = parse_extensions(args.extensions)
+    except ValueError as exc:
+        parser.error(str(exc))
+    files, unmatched = collect_media_files(args.sources, extensions, args.recursive)
+    for item in unmatched:
+        print(f"[未匹配] {item}")
+    if not files:
+        print("ERROR：没有找到媒体文件。请检查输入路径、通配符或扩展名。", file=sys.stderr)
+        return 2
+
+    commands = [[sys.executable, "-u", str(WORKFLOW), str(media), args.language, *workflow_args] for media in files]
+    print("=" * 72)
+    print(f"ASR 批处理 {VERSION} | {args.language} | 共 {len(files)} 个文件")
+    print("执行方式：串行；每个文件仍使用原有独立检查点和断点续接。")
+    print("失败处理：默认记录失败并继续；可用 --stop-on-error 改为遇错停止。")
+    if workflow_args:
+        print("单文件参数：" + subprocess.list2cmdline(workflow_args))
+    print("=" * 72)
+    if args.dry_run:
+        for n, (media, cmd) in enumerate(zip(files, commands), 1):
+            print(f"[{n:03d}/{len(files):03d}] {media}")
+            print("  " + subprocess.list2cmdline(cmd))
+        print("Dry-run 完成；没有启动模型。")
+        return 0
+
+    now = dt.datetime.now().astimezone()
+    stamp = now.strftime("%Y%m%d_%H%M%S")
+    report_dir = Path(args.report_dir).expanduser().resolve() if args.report_dir else ROOT / "logs"
+    report_path = report_dir / f"batch_{stamp}_{args.language.lower()}.json"
+    records, interrupted, stopped = [], False, False
+    t_all = time.perf_counter()
+
+    for n, (media, cmd) in enumerate(zip(files, commands), 1):
+        print("\n" + "#" * 72)
+        print(f"[{n:03d}/{len(files):03d}] 正在处理：{media}")
+        print("#" * 72, flush=True)
+        started = dt.datetime.now().astimezone().isoformat(timespec="seconds")
+        t0, proc = time.perf_counter(), None
+        try:
+            env = os.environ.copy()
+            env.update({"PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"})
+            proc = subprocess.Popen(cmd, cwd=os.getcwd(), env=env)
+            rc = proc.wait()
+            status = "success" if rc == 0 else "failed"
+        except KeyboardInterrupt:
+            interrupted, rc, status = True, 130, "interrupted"
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+        except OSError as exc:
+            rc, status = 127, "failed"
+            print(f"启动 ASR 子进程失败：{exc}", file=sys.stderr)
+        elapsed = round(time.perf_counter() - t0, 3)
+        records.append({"index": n, "media": str(media), "status": status, "exit_code": rc,
+                        "started_at": started,
+                        "completed_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+                        "elapsed_seconds": elapsed})
+        print(f"[{n:03d}/{len(files):03d}] {status.upper()} | exit={rc} | {elapsed:.1f}s")
+        if interrupted:
+            break
+        if status == "failed" and args.stop_on_error:
+            stopped = True
+            break
+
+    completed = {x["media"] for x in records}
+    for n, media in enumerate(files, 1):
+        if str(media) not in completed:
+            records.append({"index": n, "media": str(media), "status": "not_run", "exit_code": None,
+                            "started_at": None, "completed_at": None, "elapsed_seconds": 0.0})
+    counts = {key: sum(x["status"] == key for x in records)
+              for key in ("success", "failed", "interrupted", "not_run")}
+    elapsed_all = round(time.perf_counter() - t_all, 3)
+    report = {
+        "batch_version": VERSION, "language": args.language, "recursive": args.recursive,
+        "extensions": sorted(extensions), "serial_execution": True, "workflow_arguments": workflow_args,
+        "started_at": now.isoformat(timespec="seconds"),
+        "completed_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "elapsed_seconds": elapsed_all, "counts": counts, "unmatched_sources": unmatched,
+        "stopped_early": stopped, "interrupted": interrupted,
+        "items": sorted(records, key=lambda x: x["index"]),
+    }
+    wrote = _write_report(report_path, report)
+    print("\n" + "=" * 72)
+    print(f"汇总：总数 {len(files)} | 成功 {counts['success']} | 失败 {counts['failed']} | 未运行 {counts['not_run']}")
+    print(f"总耗时：{elapsed_all:.1f} 秒")
+    print(f"汇总报告：{report_path if wrote else '写入失败'}")
+    print("=" * 72)
+    if interrupted:
+        return 130
+    return 1 if counts["failed"] or counts["not_run"] else 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

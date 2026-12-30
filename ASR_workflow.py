@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as _dt, json, os, re, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.1.3.1"
+VERSION = "2.5.31"
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "ASR_config.json"
 
