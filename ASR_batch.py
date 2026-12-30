@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as dt, glob, json, os, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.35"
+VERSION = "2.5.36"
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = ROOT / "ASR_workflow.py"
 DEFAULT_EXTENSIONS = {
@@ -134,6 +134,71 @@ def build_parser():
     p.add_argument("--version", action="version", version=f"ASR_batch {VERSION}")
     return p
 
+def inspect_batch_dependencies(files, language, workflow_args):
+    """Resolve the same dependency set as the single-file workflow, exactly once."""
+    import ASR_workflow as workflow
+
+    _cfg, config_status, config_detail = workflow._read_config()
+    result = {
+        "config_path": str(workflow.CONFIG_PATH.resolve()),
+        "config_status": config_status,
+        "config_detail": config_detail,
+        "required": [],
+        "missing": [],
+        "argument_error": "",
+    }
+    if config_status == "invalid":
+        result["argument_error"] = "ASR_config.json 格式错误：" + config_detail
+        return result
+
+    parser = workflow.build_parser()
+    try:
+        workflow_args_ns = parser.parse_args([str(files[0]), language, *workflow_args])
+    except SystemExit as exc:
+        result["argument_error"] = f"单文件工作流参数无效（exit={exc.code}）。"
+        return result
+
+    if workflow_args_ns.language_option is not None and workflow_args_ns.language_option != language:
+        result["argument_error"] = "批量语言参数与转发的 --language 参数不一致。"
+        return result
+
+    required = workflow.required_external_paths(workflow_args_ns)
+    result["required"] = [str(path) for path in required]
+    result["missing"] = [str(path) for path in required if not path.is_file()]
+    return result
+
+
+def print_batch_preflight(result, language, file_count):
+    print("\\n" + "=" * 72)
+    print("批次启动前依赖预检")
+    print(f"语言：{language} | 待处理文件：{file_count}")
+    print(f"配置文件：{result['config_path']}")
+    if result["config_status"] == "ok":
+        print("配置状态：已成功读取 ASR_config.json")
+    elif result["config_status"] == "missing":
+        print("配置状态：未找到 ASR_config.json，将使用内置默认路径")
+    else:
+        print("配置状态：读取失败")
+    if result["argument_error"]:
+        print("预检失败：" + result["argument_error"])
+        print("尚未启动任何视频。请先修正配置或命令参数。")
+        print("=" * 72)
+        return False
+    if result["missing"]:
+        print(f"预检失败：发现 {len(result['missing'])} 个必要文件不存在：")
+        for path in result["missing"]:
+            print("  - " + path)
+        print("尚未启动任何视频。请修正 ASR_config.json 中的路径，或用命令行参数覆盖后重试。")
+        print("=" * 72)
+        return False
+    print(f"预检通过：{len(result['required'])} 个必要依赖均已找到。")
+    if result["config_status"] == "missing":
+        print("提示：当前未使用外部配置文件；若需自定义安装路径，请创建 ASR_config.json。")
+    print("即将按队列逐个启动原有单文件 ASR 流程。")
+    print("=" * 72)
+    return True
+
+
 def _write_report(path, data):
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -190,6 +255,10 @@ def main(argv=None):
             print("  " + subprocess.list2cmdline(cmd))
         print("Dry-run 完成；没有启动模型。")
         return 0
+
+    preflight = inspect_batch_dependencies(files, args.language, workflow_args)
+    if not print_batch_preflight(preflight, args.language, len(files)):
+        return 2
 
     now = dt.datetime.now().astimezone()
     stamp = now.strftime("%Y%m%d_%H%M%S")

@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -174,6 +175,82 @@ class BatchDiscoveryTests(unittest.TestCase):
         self.assertIn('two.mp4', rendered)
         self.assertIn('共 2 个文件', rendered)
         self.assertIn('Dry-run 完成', rendered)
+
+    def test_batch_preflight_reports_all_missing_dependencies_before_launch(self):
+        config = self.root / 'ASR_config.json'
+        config.write_text(json.dumps({
+            'crispasr_home': str(self.root / 'missing-crisp'),
+            'llama_exe': str(self.root / 'missing-llama.exe'),
+            'models': {
+                'parakeet': str(self.root / 'missing-parakeet.gguf'),
+                'vad': str(self.root / 'missing-vad.bin'),
+                'rumble': str(self.root / 'missing-rumble.gguf'),
+                'translation': str(self.root / 'missing-translation.gguf')
+            }
+        }), encoding='utf-8')
+        media = self.root / 'input.mkv'
+        media.write_text('media')
+        old_config = ASR_workflow.CONFIG_PATH
+        try:
+            ASR_workflow.CONFIG_PATH = config
+            result = ASR_batch.inspect_batch_dependencies(
+                [media], 'English', ['--thread', '14']
+            )
+        finally:
+            ASR_workflow.CONFIG_PATH = old_config
+        self.assertEqual(result['config_status'], 'ok')
+        self.assertEqual(len(result['missing']), 7)
+        self.assertIn(str(self.root / 'missing-crisp' / 'crispasr.exe'), result['missing'])
+        self.assertIn(str(self.root / 'missing-llama.exe'), result['missing'])
+
+    def test_batch_preflight_detects_invalid_json_config(self):
+        config = self.root / 'ASR_config.json'
+        config.write_text('{ invalid json', encoding='utf-8')
+        media = self.root / 'input.mkv'
+        media.write_text('media')
+        old_config = ASR_workflow.CONFIG_PATH
+        try:
+            ASR_workflow.CONFIG_PATH = config
+            result = ASR_batch.inspect_batch_dependencies([media], 'English', [])
+        finally:
+            ASR_workflow.CONFIG_PATH = old_config
+        self.assertEqual(result['config_status'], 'invalid')
+        self.assertIn('ASR_config.json 格式错误', result['argument_error'])
+
+    def test_batch_preflight_passes_when_configured_dependencies_exist(self):
+        crisp = self.root / 'crisp'
+        models = crisp / 'models'
+        models.mkdir(parents=True)
+        llama = self.root / 'llama.exe'
+        required = {
+            'crispasr.exe': crisp / 'crispasr.exe',
+            'parakeet': models / 'parakeet.gguf',
+            'vad': models / 'vad.bin',
+        }
+        for path in required.values():
+            path.write_text('stub', encoding='utf-8')
+        llama.write_text('stub', encoding='utf-8')
+        config = self.root / 'ASR_config.json'
+        config.write_text(json.dumps({
+            'crispasr_home': str(crisp),
+            'llama_exe': str(llama),
+            'models': {
+                'parakeet': str(required['parakeet']),
+                'vad': str(required['vad'])
+            }
+        }), encoding='utf-8')
+        media = self.root / 'input.mkv'
+        media.write_text('media')
+        old_config = ASR_workflow.CONFIG_PATH
+        try:
+            ASR_workflow.CONFIG_PATH = config
+            result = ASR_batch.inspect_batch_dependencies(
+                [media], 'English', ['--rumble', 'off', '--translation', 'off']
+            )
+        finally:
+            ASR_workflow.CONFIG_PATH = old_config
+        self.assertEqual(result['config_status'], 'ok')
+        self.assertEqual(result['missing'], [])
 
     def test_single_file_unified_language_option(self):
         args = ASR_workflow.build_parser().parse_args(['--thread', '14', str(self.root / 'a.mkv'), '--language', 'english'])

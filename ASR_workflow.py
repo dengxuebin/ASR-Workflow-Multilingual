@@ -5,15 +5,65 @@ from __future__ import annotations
 import argparse, datetime as _dt, glob, json, os, re, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.35"
+VERSION = "2.5.36"
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "ASR_config.json"
 
-def _load_config() -> dict:
+def _read_config() -> tuple[dict, str, str]:
+    """Read ASR_config.json and retain a diagnostic instead of hiding parse errors."""
+    if not CONFIG_PATH.is_file():
+        return {}, "missing", ""
     try:
-        return json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig"))
-    except Exception:
-        return {}
+        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        return {}, "invalid", f"{type(exc).__name__}: {exc}"
+    if not isinstance(data, dict):
+        return {}, "invalid", "配置文件顶层必须是 JSON object。"
+    return data, "ok", ""
+
+
+def _load_config() -> dict:
+    data, _status, _detail = _read_config()
+    return data
+
+
+def required_external_paths(args: argparse.Namespace) -> list[Path]:
+    """Return all required external executables, models and workflow scripts."""
+    paths: list[Path] = []
+
+    def add(value):
+        path = Path(value).expanduser().resolve()
+        if path not in paths:
+            paths.append(path)
+
+    crisp = Path(args.crispasr_home).expanduser().resolve()
+    add(crisp / "crispasr.exe")
+
+    if args.language == "English":
+        add(args.parakeet_model)
+        add(args.vad_model)
+        if args.whisper_rescue == "on":
+            add(args.whisper_model)
+    elif args.language == "Korean":
+        add(args.whisper_model)
+    else:
+        add(args.haas_model)
+        add(args.haas_script if args.haas_script else ROOT / "haas_batch_transcribe_v3_1.py")
+        add(args.haas_postprocessor if args.haas_postprocessor else ROOT / "haas_json_to_srt_v2_1.py")
+
+    if args.rumble == "on":
+        add(args.rumble_model)
+        add(args.rumble_vad_model)
+    if args.translation == "on":
+        add(args.llama_exe)
+        add(args.translation_model)
+
+    add(ROOT / "audio_srt_qa.py")
+    if args.ffmpeg:
+        add(args.ffmpeg)
+    if args.ffprobe:
+        add(args.ffprobe)
+    return paths
 
 def _bool_on_off(value: str) -> str:
     raw = str(value).strip().lower()
@@ -377,26 +427,13 @@ def main(argv: list[str] | None = None) -> int:
     crisp=Path(args.crispasr_home).expanduser().resolve()
     learning_dir=(Path(args.learning_dir).expanduser().resolve() if args.learning_dir
                   else crisp/"output"/"_ASR_workflow_learning")
-    required=[crisp/"crispasr.exe"]
-    models=[]
-    if args.language=="English":
-        models += [Path(args.parakeet_model).expanduser().resolve(),Path(args.vad_model).expanduser().resolve()]
-        if args.whisper_rescue=="on": models.append(Path(args.whisper_model).expanduser().resolve())
-    elif args.language=="Korean":
-        models.append(Path(args.whisper_model).expanduser().resolve())
-    else:
-        models.append(Path(args.haas_model).expanduser().resolve())
-        for p in (Path(args.haas_script) if args.haas_script else ROOT/"haas_batch_transcribe_v3_1.py",
-                  Path(args.haas_postprocessor) if args.haas_postprocessor else ROOT/"haas_json_to_srt_v2_1.py"):
-            required.append(p.expanduser().resolve())
-    if args.rumble=="on":
-        models.append(Path(args.rumble_model).expanduser().resolve())
-        models.append(Path(args.rumble_vad_model).expanduser().resolve())
-    if args.translation=="on":
-        required.append(Path(args.llama_exe).expanduser().resolve())
-        models.append(Path(args.translation_model).expanduser().resolve())
-    required.append(ROOT/"audio_srt_qa.py")
-    missing=[p for p in required+models if not p.is_file()]
+    config_data, config_status, config_detail = _read_config()
+    if config_status == "invalid":
+        print(f"ERROR: ASR_config.json 无法读取：{CONFIG_PATH}", file=sys.stderr)
+        print(f"原因：{config_detail}", file=sys.stderr)
+        return 2
+    required = required_external_paths(args)
+    missing=[p for p in required if not p.is_file()]
     if args.dry_run:
         print("ASR_workflow dry-run：不会启动任何模型。")
         learning_display = Path(args.learning_dir).expanduser() if args.learning_dir else Path(args.crispasr_home).expanduser() / "output" / "_ASR_workflow_learning"
@@ -410,9 +447,11 @@ def main(argv: list[str] | None = None) -> int:
             for m in missing: print("  -",m)
         return 0
     if missing:
+        if config_status == "missing":
+            print(f"提示：未找到配置文件 {CONFIG_PATH}，当前采用内置默认路径。", file=sys.stderr)
         print("ERROR: 找不到必要的外部程序或模型：",file=sys.stderr)
         for m in missing: print("  -",m,file=sys.stderr)
-        print("请检查 ASR_config.json，或用命令行参数覆盖路径。",file=sys.stderr)
+        print("请修正 ASR_config.json，或用命令行参数覆盖路径。",file=sys.stderr)
         return 2
     log_dir=ROOT/"logs"; log_dir.mkdir(parents=True,exist_ok=True)
     stamp=_dt.datetime.now().strftime("%Y%m%d_%H%M%S")
