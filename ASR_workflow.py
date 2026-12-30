@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as _dt, json, os, re, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.31"
+VERSION = "2.5.32"
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "ASR_config.json"
 
@@ -52,7 +52,9 @@ def build_parser() -> argparse.ArgumentParser:
                 '  ASR_workflow.bat "C:\\Videos\\clip.mp4" Korean --threads 8 --normalized-rescue off --channel-rescue on\n'),
     )
     p.add_argument("media", help="输入音频/视频文件路径")
-    p.add_argument("language", type=_language, help="English / Japanese / Korean，也可使用 en / ja / ko")
+    p.add_argument("language", nargs="?", type=_language, help="English / Japanese / Korean，也可使用 en / ja / ko")
+    p.add_argument("--language", dest="language_option", type=_language,
+                   help="语言参数的统一写法；与位置参数任选其一")
     p.add_argument("--threads", "--thread", type=int, default=int(cfg.get("threads", 8)), help="CPU 工作线程数；应用于 CrispASR、Haas、Rumble 和 PLaMo 服务")
     p.add_argument("--llama-threads", type=int, default=None, help="单独指定 PLaMo/llama.cpp 线程数；默认与 --threads 相同")
     p.add_argument("--gpu-backend", choices=["auto", "vulkan", "cpu"], default=cfg.get("gpu_backend", "vulkan"))
@@ -254,6 +256,12 @@ def main(argv: list[str] | None = None) -> int:
     if utility_result is not None:
         return utility_result
     parser=build_parser(); args=parser.parse_args(raw_argv)
+    if args.language_option is not None:
+        if args.language is not None and args.language != args.language_option:
+            parser.error("位置语言参数与 --language 不一致")
+        args.language = args.language_option
+    if args.language is None:
+        parser.error("必须指定语言：English / Japanese / Korean，或使用 --language")
     if args.threads < 1 or (args.llama_threads is not None and args.llama_threads < 1):
         parser.error("线程数必须至少为 1")
     if args.sample_count < 0 or args.max_clips < 0 or args.rumble_seconds <= 0:

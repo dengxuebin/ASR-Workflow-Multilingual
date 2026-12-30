@@ -1,49 +1,74 @@
-# V2.5.31 Lite — 批量入口使用说明
+# V2.5.32 Lite — 统一命令参数与批量入口说明
 
-## 参数说明
+## 统一的参数顺序
 
-~~~cmd
-ASR_batch.bat SOURCE [SOURCE ...] --language English|Japanese|Korean [批处理选项] -- [原工作流参数]
-~~~
+单文件与批量入口使用一致的常用参数：线程参数可放在输入路径前面，语言统一用 `--language`。
+
+```cmd
+ASR_workflow.bat --thread 14 "G:\movie\H\English\sample.mkv" --language english
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english --recursive
+```
+
+## 批量入口参数
 
 | 参数 | 说明 |
 |---|---|
-| SOURCE | 文件、文件夹或通配符；可传多个来源 |
-| --language | 每个来源统一使用的语音语言：English、Japanese、Korean，也支持 en/ja/ko |
-| --recursive | 目录递归扫描；对 D:\Videos\*.mkv 形式也会匹配目录树下同名格式 |
-| --extensions | 自定义扩展名逗号列表；例如 .mkv,.mp4,.wav，* 表示任何扩展名 |
-| --stop-on-error | 当前文件返回非零退出码时停止队列；默认记录失败后继续 |
-| --dry-run | 打印实际命中的文件和命令，不启动模型 |
-| --report-dir | JSON 汇总报告输出目录；默认 ASR_workbench\logs |
-| --version | 显示批处理入口版本 |
+| `SOURCE` | 文件、文件夹或通配符；可传多个来源 |
+| `--thread N` / `--threads N` | 每个文件使用的 ASR 线程数；可放在 SOURCE 前或后 |
+| `--language` | 每个来源统一使用的语音语言：English、Japanese、Korean，也支持 en/ja/ko |
+| `--recursive` | 递归扫描子目录 |
+| `--extensions` | 自定义扩展名列表，例如 `.mkv,.mp4,.wav`；`*` 表示任何扩展名 |
+| `--stop-on-error` | 当前文件返回非零退出码时停止队列；默认失败后继续 |
+| `--dry-run` | 打印实际命中的文件和命令，不启动模型 |
+| `--report-dir` | JSON 汇总报告目录；默认 `ASR_workbench\logs` |
+| `--version` | 显示批量入口版本 |
+
+## 更多示例
+
+```cmd
+ASR_batch.bat --thread 8 "D:\Videos" --language Japanese
+ASR_batch.bat --thread 8 "D:\Videos" --language Japanese --recursive
+ASR_batch.bat --thread 8 "D:\Videos\a*.mkv" --language Japanese
+ASR_batch.bat --thread 8 "D:\Videos\*.mkv" "E:\Archive\*.mp4" --language English
+ASR_batch.bat --thread 8 "D:\Videos" --language English --extensions .mkv,.mp4,.wav
+ASR_batch.bat --thread 8 "D:\Videos" --language Korean --recursive --dry-run
+```
+
+其他单文件高级参数（例如 `--rumble off`、`--translation on`）仍可放在 `--` 后面：
+
+```cmd
+ASR_batch.bat --thread 8 "D:\Videos" --language Korean --recursive -- --rumble off
+```
+
+旧版写法也继续兼容：
+
+```cmd
+ASR_batch.bat "D:\Videos" --language English -- --thread 8
+```
 
 ## 输入行为
 
 1. 直接指定的文件会被处理，即使其扩展名不在默认目录扫描列表中。
-2. 扫描目录或匹配通配符时，只纳入默认扩展名列表；用 --extensions 替换列表。
-3. 默认目录扫描只扫描当前层级；传入 --recursive 后扫描子目录。
+2. 扫描目录或通配符时，只纳入默认扩展名列表；可用 `--extensions` 替换列表。
+3. 默认目录扫描只扫描当前层级；传入 `--recursive` 后扫描子目录。
 4. 多来源重复命中的文件只处理一次，并按完整路径排序。
-5. 没有匹配的来源会显示 [未匹配]，不影响其他来源；如果所有来源都没有匹配文件，则退出码为 2。
+5. 未匹配来源会显示 `[未匹配]`，不影响其他来源；若没有任何匹配文件则退出码为 2。
 6. 所有输入文件依次运行，绝不并发启动多个完整模型任务。
-7. 默认失败后继续；失败条目在汇总 JSON 中标记为 failed。成功标记 success，尚未运行的条目标记 not_run。
-8. Ctrl+C 会停止当前任务并尽可能记录中断与尚未运行项目；可使用各文件既有的断点续接功能继续单文件任务。
+7. 默认失败后继续；汇总 JSON 中分别记录 `failed`、`success`、`not_run`。
+8. Ctrl+C 会停止当前任务并记录已完成与未运行项目；各单文件任务仍可使用既有断点续接。
 
 ## 每批输出
 
-默认报告位置：
-logs\batch_YYYYMMDD_HHMMSS_<language>.json
+默认报告位置：`logs\batch_YYYYMMDD_HHMMSS_<language>.json`。
 
-报告包含版本、语言、输入源、递归状态、扩展名、单文件参数、开始/结束时间、总耗时、成功/失败/中断/未运行计数，以及逐文件退出码和耗时。
+报告包含版本、语言、递归状态、扩展名、单文件参数、总耗时、成功/失败/中断/未运行计数，以及逐文件退出码和耗时。批处理报告是总览，不替代单文件 QA 报告和检查点。
 
-每个单文件工作流自身仍会在原来的日志、QA、检查点和媒体输出位置保存其明细；批处理报告只是总览，不替代单文件报告。
+## 资源策略与退出码
 
-## 退出码
+批处理默认串行，避免多个 llama.cpp / CrispASR / Haas / Whisper 实例争用显存。不会更改每个文件的 ASR 参数或 VAD 策略。
 
-- 0：所有文件均成功。
-- 1：至少一个文件失败或被停止后未运行。
-- 2：参数、入口或输入文件列表有问题。
-- 130：用户按 Ctrl+C 中断。
-
-## 安全与资源策略
-
-批处理默认串行。它不会启动多个 llama.cpp / CrispASR / Haas / Whisper 工作流来争用显存，也不会更改每个文件的 ASR 参数或 VAD 策略。可将原来的 --thread、--rumble、--translation 等参数写在 -- 之后传入每个文件。每个任务使用原单文件入口的检查点和断点续接。
+- `0`：所有文件均成功。
+- `1`：至少一个文件失败或停止后尚有文件未运行。
+- `2`：参数、入口或输入文件列表有问题。
+- `130`：用户按 Ctrl+C 中断。

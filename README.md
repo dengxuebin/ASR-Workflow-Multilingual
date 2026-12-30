@@ -1,71 +1,58 @@
-# ASR Workflow Unified — V2.5.31 Lite
+# ASR Workflow Unified — V2.5.32 Lite
 
-**V2.5.31 Lite 在 V2.5.30 基础上加入原生多文件批量处理入口。** 原有英语、日语、韩语单文件 ASR、QA/Rumble、修复、翻译、字幕输出和断点续接流程保持独立；批处理只负责按顺序调度这些单文件任务。
+**V2.5.32 Lite 统一了单文件与批量入口的常用参数顺序。** 两个入口都支持在路径前后直接写 `--thread N`，并统一使用 `--language English/Japanese/Korean`。单文件识别、三语管线、QA/Rumble、翻译修复和断点续接仍沿用原有实现。
 
-## 新增：批量处理
+## 批量处理
 
-新增 ASR_batch.bat / ASR_batch.py，支持：
-- 一个媒体文件、一个目录或多个输入来源。
-- 通配符，例如 D:\Videos\a*.mkv。
-- 默认扫描常见音频/视频格式；可以用 --extensions 自定义扩展名。
-- --recursive 递归扫描子目录。
-- 多来源自动去重、按文件路径排序。
-- 串行执行，避免多个 ASR / 翻译模型同时争用 GPU 显存。
-- 单个文件失败后默认继续处理后续文件；--stop-on-error 可改为遇错停止。
-- 每批生成 JSON 汇总报告，记录每个文件的状态、退出码、耗时和未匹配输入。
-- --dry-run 只显示匹配到的文件与命令，不启动模型。
+新增的 `ASR_batch.bat` / `ASR_batch.py` 支持目录、通配符、多个输入来源、递归扫描、自定义扩展名、去重和串行处理。每批生成 JSON 总览；单个文件失败默认继续后续任务。
 
-## CMD 快速使用
+## 统一 CMD 命令写法
 
-在解压后的工作目录中打开 CMD：
+单文件和批量入口现在使用一致的参数顺序：
 
-### 处理一个目录（默认不递归）
-~~~cmd
-ASR_batch.bat "D:\Videos" --language Japanese -- --thread 8
-~~~
-### 递归处理目录及其子目录
-~~~cmd
-ASR_batch.bat "D:\Videos" --language Japanese --recursive -- --thread 8
-~~~
-### 通配符
-~~~cmd
-ASR_batch.bat "D:\Videos\a*.mkv" --language Japanese -- --thread 8
-~~~
-### 多个目录或通配符
-~~~cmd
-ASR_batch.bat "D:\Videos\*.mkv" "E:\Archive\*.mp4" --language English -- --thread 8
-~~~
-### 自定义目录扫描的文件类型
-~~~cmd
-ASR_batch.bat "D:\Videos" --language English --extensions .mkv,.mp4,.wav -- --thread 8
-~~~
-### 传递原有单文件流程参数
--- 前是批处理参数；-- 后的参数会原样传给每个单文件任务：
-~~~cmd
-ASR_batch.bat "D:\Videos" --language Korean --recursive -- --thread 8 --rumble off
-~~~
-### 预览匹配清单，不启动 ASR
-~~~cmd
-ASR_batch.bat "D:\Videos" --language Japanese --recursive --dry-run -- --thread 8
-~~~
-### 遇到失败立即停止
-~~~cmd
-ASR_batch.bat "D:\Videos" --language English --stop-on-error -- --thread 8
-~~~
+```cmd
+ASR_workflow.bat --thread 14 "D:\Videos\sample.mkv" --language English
+ASR_batch.bat --thread 14 "D:\Videos" --language English
+ASR_batch.bat --thread 14 "D:\Videos" --language English --recursive
+```
 
-## 原有单文件用法仍然有效
+需要扫描子文件夹时，只需额外加 `--recursive`。线程数 `--thread 14` 不再需要放进额外的 `--` 分隔符后面。
 
-~~~cmd
+## 批量处理示例
+
+```cmd
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english --recursive
+ASR_batch.bat --thread 14 "D:\Videos\a*.mkv" --language Japanese
+ASR_batch.bat --thread 8 "D:\Videos\*.mkv" "E:\Archive\*.mp4" --language English
+ASR_batch.bat --thread 8 "D:\Videos" --language Korean --extensions .mkv,.mp4,.wav
+ASR_batch.bat --thread 8 "D:\Videos" --language English --stop-on-error
+ASR_batch.bat --thread 8 "D:\Videos" --language Japanese --recursive --dry-run
+```
+
+其他较少使用的单文件高级参数仍可通过旧式 `--` 分隔符传递，例如：
+
+```cmd
+ASR_batch.bat --thread 14 "D:\Videos" --language English -- --rumble off --translation on
+```
+
+旧版写法 `ASR_batch.bat "D:\Videos" --language English -- --thread 14` 仍兼容。
+
+## 旧单文件命令仍兼容
+
+以下旧格式仍可继续使用：
+
+```cmd
 ASR_workflow.bat "D:\Videos\sample.mp4" English --thread 8
 ASR_workflow.bat "D:\Videos\sample.mkv" Japanese --thread 8
 ASR_workflow.bat "D:\Videos\sample.mp4" Korean --thread 8
-~~~
+```
 
-## 配置、升级与外部依赖
+## 外部依赖与配置保护
 
-- 本 ZIP 是完整 Lite 源码/脚本包，不包含 ASR_config.json、模型权重、CrispASR、llama.cpp、Vulkan DLL、FFmpeg、用户媒体、日志或运行检查点。
-- 保留你现有安装目录中的 ASR_config.json、自定义术语表、模型、检查点和输出。不要用 ZIP 中的 ASR_config.example.json 覆盖自己的配置；如需新建配置，再复制示例模板并按本机路径修改。
-- 建议先备份工作目录，再将 ZIP 解压到新的空目录进行验证；确认可用后再按需替换旧脚本。
+- ZIP 是完整 Lite 源码/脚本包，不包含 `ASR_config.json`、模型权重、CrispASR、llama.cpp、Vulkan DLL、FFmpeg、用户媒体、日志或运行检查点。
+- 保留现有安装目录中的 `ASR_config.json`、自定义术语表、模型、检查点和输出；不要用示例配置覆盖自己的配置。
+- 建议先备份工作目录，再解压到新的空目录验证。
 - Python 3.10+、FFmpeg、CrispASR、llama.cpp 和对应语言模型仍需由本机提供。
 
-批处理不改变单个文件内部的 ASR / VAD / QA / Rumble / 翻译策略，不会通过降低识别覆盖来加快批处理。每个文件继续使用原工作流自己的断点续接和输出目录。完整用法见 README_BATCH.md 与 README_统一多语言ASR工作流.md。
+批处理默认串行，不会并发启动多套模型争用 GPU 显存，也不改变每个文件的 ASR/VAD/QA/Rumble/翻译策略。完整参数说明见 `README_BATCH.md` 和 `README_统一多语言ASR工作流.md`。

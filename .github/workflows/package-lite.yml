@@ -1,10 +1,10 @@
-name: Build V2.5.31 Lite ZIP
+name: Build V2.5.32 Lite ZIP
 
 on:
   push:
     branches:
       - main
-      - feature/asr-batch-processing-v2_5_31
+      - feature/asr-batch-processing-v2_5_32
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,7 @@ jobs:
       - name: Check CLI help
         run: |
           python ASR_batch.py --help
+          python ASR_workflow.py --help
           python ASR_batch.py --version
           python ASR_workflow.py --version
 
@@ -41,7 +42,7 @@ jobs:
           root = pathlib.Path(".")
           dist = root / "dist"
           dist.mkdir(exist_ok=True)
-          zip_path = dist / "ASR_workflow_unified_v2_5_31_Lite_Batch_Complete.zip"
+          zip_path = dist / "ASR_workflow_unified_v2_5_32_Lite_Batch_Complete.zip"
           excluded_dirs = {".git", ".github", "__pycache__", ".pytest_cache", "dist"}
           excluded_names = {"ASR_config.json", "PACKAGE_MANIFEST.json"}
           files = []
@@ -64,7 +65,7 @@ jobs:
                   entries.append({"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
               manifest = {
                   "package": zip_path.name,
-                  "version": "2.5.31",
+                  "version": "2.5.32",
                   "source_commit": os.environ.get("GITHUB_SHA", ""),
                   "file_count": len(entries),
                   "files": entries,
@@ -75,7 +76,7 @@ jobs:
               assert bad is None, f"ZIP CRC failure: {bad}"
               names = set(z.namelist())
               required = {"ASR_workflow.py", "ASR_workflow.bat", "ASR_batch.py", "ASR_batch.bat",
-                          "README.md", "README_BATCH.md", "RELEASE_NOTES_V2_5_31.md", "PACKAGE_MANIFEST.json"}
+                          "README.md", "README_BATCH.md", "RELEASE_NOTES_V2_5_32.md", "PACKAGE_MANIFEST.json"}
               assert required <= names, f"Missing package files: {required - names}"
               assert len(names) >= 25, f"Unexpectedly small package: {len(names)} files"
           digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
@@ -86,9 +87,9 @@ jobs:
       - name: Upload complete Lite ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: ASR_workflow_unified_v2_5_31_Lite_Batch_Complete
+          name: ASR_workflow_unified_v2_5_32_Lite_Batch_Complete
           path: |
-            dist/ASR_workflow_unified_v2_5_31_Lite_Batch_Complete.zip
-            dist/ASR_workflow_unified_v2_5_31_Lite_Batch_Complete.zip.sha256
+            dist/ASR_workflow_unified_v2_5_32_Lite_Batch_Complete.zip
+            dist/ASR_workflow_unified_v2_5_32_Lite_Batch_Complete.zip.sha256
           if-no-files-found: error
           retention-days: 30

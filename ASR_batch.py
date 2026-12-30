@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as dt, glob, json, os, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.31"
+VERSION = "2.5.32"
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = ROOT / "ASR_workflow.py"
 DEFAULT_EXTENSIONS = {
@@ -72,13 +72,15 @@ def build_parser():
         prog="ASR_batch.bat",
         description="批量调度文件、文件夹或通配符；每个文件独立调用原 ASR_workflow.py，默认串行。",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        epilog=("示例：\n"
-                '  ASR_batch.bat "D:\\Videos" --language Japanese --recursive -- --thread 8\n'
-                '  ASR_batch.bat "D:\\Videos\\a*.mkv" --language Japanese -- --thread 8\n'
-                '  ASR_batch.bat "D:\\Videos\\*.mkv" "E:\\Archive\\*.mp4" --language English -- --thread 8\n'
-                "单文件工作流参数写在分隔符 -- 之后。"))
+        epilog=("统一参数写法（推荐）：\n"
+                '  ASR_batch.bat --thread 8 "D:\\Videos" --language Japanese --recursive\n'
+                '  ASR_batch.bat --thread 8 "D:\\Videos\\a*.mkv" --language Japanese\n'
+                '  ASR_batch.bat --thread 8 "D:\\Videos\\*.mkv" "E:\\Archive\\*.mp4" --language English\n'
+                "原单文件工作流的其他高级参数仍可写在 -- 之后；--thread 可直接放在输入路径前后。"))
     p.add_argument("sources", nargs="+", help="一个或多个文件、目录或通配符")
     p.add_argument("--language", required=True, type=language_value, help="English/Japanese/Korean 或 en/ja/ko")
+    p.add_argument("--thread", "--threads", dest="workflow_thread", type=int, default=None,
+                   help="每个文件使用的 ASR 线程数；直接传递给单文件工作流，可放在输入路径前后")
     p.add_argument("--recursive", action="store_true", help="递归扫描子目录")
     p.add_argument("--extensions", default=",".join(sorted(DEFAULT_EXTENSIONS)),
                    help="目录/通配符扫描的扩展名，逗号分隔；* 表示全部扩展名")
@@ -106,6 +108,12 @@ def main(argv=None):
         batch_args, workflow_args = raw, []
     parser = build_parser()
     args = parser.parse_args(batch_args)
+    if args.workflow_thread is not None:
+        if args.workflow_thread < 1:
+            parser.error("--thread/--threads 必须至少为 1")
+        if "--thread" in workflow_args or "--threads" in workflow_args:
+            parser.error("--thread 不要同时放在主参数区和旧式 -- 分隔符后")
+        workflow_args = ["--thread", str(args.workflow_thread), *workflow_args]
     if not WORKFLOW.is_file():
         print(f"ERROR：找不到单文件工作流：{WORKFLOW}", file=sys.stderr)
         return 2
@@ -188,6 +196,7 @@ def main(argv=None):
     elapsed_all = round(time.perf_counter() - t_all, 3)
     report = {
         "batch_version": VERSION, "language": args.language, "recursive": args.recursive,
+        "thread": args.workflow_thread,
         "extensions": sorted(extensions), "serial_execution": True, "workflow_arguments": workflow_args,
         "started_at": now.isoformat(timespec="seconds"),
         "completed_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),

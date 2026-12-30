@@ -6,7 +6,7 @@
 
 ## 一、这次统一了什么
 
-入口固定为 `ASR_workflow.bat`。英语、日语、韩语共用同一套启动参数、路径解析、运行计时、自动续接和翻译补救开关。
+单文件入口为 `ASR_workflow.bat`，批量入口为 `ASR_batch.bat`。两个入口统一使用 `--thread N <媒体路径> --language <语言>` 参数顺序；批量入口还可增加 `--recursive`。英语、日语、韩语共用既有识别、路径解析、运行计时、自动续接和翻译补救流程。
 
 内置语言流程：
   English  : Parakeet V3 主识别 → 可选 Whisper/VAD-OFF/左右声道/电话增强/重点窗补救
@@ -302,3 +302,16 @@ ASR_三语一键测试.bat 00:05:00 120 8 --re-extract
 4. 最终字幕文件完整性检查通过。
 
 重要退出码：`0` = 本次启用的所有阶段完整成功；`5` = ASR/QA 已完成但中文翻译仍不完整或最终字幕文件审计未通过，检查点已保留，应使用同一命令续跑；其他非零值表示启动、路径、识别、QA 或翻译服务异常。测试 BAT 仍会继续运行其余语言，不会因某一种语言失败而提前结束。
+
+
+## V2.5.32 统一命令写法
+
+单文件和批量处理现在统一使用下面的参数顺序：
+
+```cmd
+ASR_workflow.bat --thread 14 "D:\Videos\sample.mkv" --language English
+ASR_batch.bat --thread 14 "D:\Videos" --language English
+ASR_batch.bat --thread 14 "D:\Videos" --language English --recursive
+```
+
+单文件入口仍兼容原来的位置语言参数；批量入口也仍兼容旧版 `-- --thread 14` 写法。
