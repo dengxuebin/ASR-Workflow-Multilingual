@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import ASR_batch
 import ASR_workflow
@@ -139,6 +141,25 @@ class BatchDiscoveryTests(unittest.TestCase):
         raw = [str(self.root), 'English']
         self.assertEqual(ASR_workflow._route_multi_source_batch(raw),
                          [str(self.root), 'English'])
+
+    def test_workflow_entry_exact_multi_wildcard_command_dry_run(self):
+        left = self.root / 'left'
+        right = self.root / 'right'
+        left.mkdir()
+        right.mkdir()
+        (left / 'one.mkv').write_text('one')
+        (right / 'two.mp4').write_text('two')
+        raw = ['--thread', '14', str(left / '*.mkv'), str(right / '*.mp4'),
+               'English', '--dry-run']
+        output = StringIO()
+        with redirect_stdout(output):
+            rc = ASR_workflow.main(raw)
+        self.assertEqual(rc, 0)
+        rendered = output.getvalue()
+        self.assertIn('one.mkv', rendered)
+        self.assertIn('two.mp4', rendered)
+        self.assertIn('共 2 个文件', rendered)
+        self.assertIn('Dry-run 完成', rendered)
 
     def test_single_file_unified_language_option(self):
         args = ASR_workflow.build_parser().parse_args(['--thread', '14', str(self.root / 'a.mkv'), '--language', 'english'])
