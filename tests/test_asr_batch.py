@@ -41,7 +41,7 @@ class BatchDiscoveryTests(unittest.TestCase):
 
     def test_custom_extensions(self):
         files, _ = ASR_batch.collect_media_files(
-            [str(self.root)], extensions=ASR_batch.parse_extensions(".wav"))
+            [str(self.root)], extensions=ASR_batch.parse_extensions(".wav"), recursive=True)
         self.assertEqual([p.name for p in files], ["d.wav"])
 
     def test_unmatched_source(self):
