@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as _dt, glob, json, os, re, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.34"
+VERSION = "2.5.35"
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "ASR_config.json"
 
@@ -322,7 +322,9 @@ def _route_multi_source_batch(argv: list[str]) -> list[str] | None:
 
     media_sources = sources[:-1] if positional_language else list(sources)
     looks_like_folder_or_pattern = any(
-        Path(value).expanduser().is_dir() or glob.has_magic(value)
+        (lambda path: path.is_dir() or (not path.is_file() and glob.has_magic(value)))(
+            Path(value).expanduser()
+        )
         for value in media_sources
     )
     is_batch = (

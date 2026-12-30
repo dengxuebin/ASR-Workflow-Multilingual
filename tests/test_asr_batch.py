@@ -128,6 +128,20 @@ class BatchDiscoveryTests(unittest.TestCase):
         media = str(self.root / 'a.mkv')
         self.assertIsNone(ASR_workflow._route_multi_source_batch([media, 'English', '--thread', '14']))
 
+    def test_workflow_entry_preserves_existing_bracketed_filename_as_single_file(self):
+        media = self.root / 'Family Sinners - Dante Colleucking Him [16542716].mp4'
+        media.write_text('test-media')
+        self.assertIsNone(
+            ASR_workflow._route_multi_source_batch([str(media), 'English', '--thread', '14'])
+        )
+
+    def test_workflow_entry_preserves_bracketed_filename_with_language_option(self):
+        media = self.root / 'Episode [16542716].mkv'
+        media.write_text('test-media')
+        self.assertIsNone(
+            ASR_workflow._route_multi_source_batch([str(media), '--language', 'English', '--thread', '14'])
+        )
+
     def test_workflow_entry_forwards_single_file_options_to_each_batch_item(self):
         raw = ['--thread', '14', r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4',
                'English', '--rumble', 'off', '--translation', 'on']

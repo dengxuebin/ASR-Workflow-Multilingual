@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as dt, glob, json, os, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.34"
+VERSION = "2.5.35"
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = ROOT / "ASR_workflow.py"
 DEFAULT_EXTENSIONS = {

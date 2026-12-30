@@ -1,6 +1,6 @@
-# ASR Workflow Unified — V2.5.34 Lite
+# ASR Workflow Unified — V2.5.35 Lite
 
-**V2.5.34 Lite 让 `ASR_workflow.bat` 本身支持多来源批量调用。** 多个文件/通配符、单个目录或单个通配符会自动切换到串行批量调度；单文件命令仍走原来的识别流程。语言既可放在所有来源之后写成 `English`，也可使用 `--language English`。
+**V2.5.35 Lite 修复了带方括号编号的视频文件名被误判为通配符的问题。** `ASR_workflow.bat` 支持多来源批量调用；真实存在的文件（包括 `[16542716]` 这样的文件名）仍走原单文件流程，目录和未命中的通配符则进入串行批量调度。
 
 ## 批量处理
 
