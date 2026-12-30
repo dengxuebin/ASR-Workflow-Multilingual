@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse, datetime as dt, glob, json, os, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.32"
+VERSION = "2.5.33"
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = ROOT / "ASR_workflow.py"
 DEFAULT_EXTENSIONS = {
@@ -24,6 +24,50 @@ def language_value(value):
     if not result:
         raise argparse.ArgumentTypeError("语言必须是 English、Japanese 或 Korean，也可用 en/ja/ko")
     return result
+
+def normalize_position_language(batch_args):
+    """Allow a trailing language token as an alternative to --language.
+
+    Existing files/directories named exactly like a language remain sources.
+    Option values are skipped so values such as --report-dir English are safe.
+    """
+    explicit_language = any(
+        token == "--language" or token.startswith("--language=")
+        for token in batch_args
+    )
+    value_options = {"--thread", "--threads", "--extensions", "--report-dir", "--language"}
+    candidates = []
+    source_seen = False
+    i = 0
+    while i < len(batch_args):
+        token = str(batch_args[i])
+        if token == "--":
+            break
+        if token.startswith("-"):
+            option = token.split("=", 1)[0]
+            if "=" not in token and option in value_options:
+                i += 2
+            else:
+                i += 1
+            continue
+        if token.strip().lower() in LANGUAGES and source_seen:
+            # A real relative/absolute path called "English", "Japanese", etc. wins.
+            if not Path(token).expanduser().exists():
+                candidates.append(i)
+            else:
+                source_seen = True
+        else:
+            source_seen = True
+        i += 1
+
+    if not candidates:
+        return list(batch_args)
+    if explicit_language:
+        raise ValueError("位置语言参数与 --language 不能同时使用；请保留其中一种。")
+    index = candidates[-1]
+    language = batch_args[index]
+    return list(batch_args[:index]) + list(batch_args[index + 1:]) + ["--language", language]
+
 
 def parse_extensions(value):
     parts = value.split(",") if isinstance(value, str) else list(value)
@@ -72,7 +116,7 @@ def build_parser():
         prog="ASR_batch.bat",
         description="批量调度文件、文件夹或通配符；每个文件独立调用原 ASR_workflow.py，默认串行。",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        epilog=("统一参数写法（推荐）：\n"
+        epilog=("统一参数写法（--language 和末尾位置语言二选一）：\n"
                 '  ASR_batch.bat --thread 8 "D:\\Videos" --language Japanese --recursive\n'
                 '  ASR_batch.bat --thread 8 "D:\\Videos\\a*.mkv" --language Japanese\n'
                 '  ASR_batch.bat --thread 8 "D:\\Videos\\*.mkv" "E:\\Archive\\*.mp4" --language English\n'
@@ -107,6 +151,10 @@ def main(argv=None):
     else:
         batch_args, workflow_args = raw, []
     parser = build_parser()
+    try:
+        batch_args = normalize_position_language(batch_args)
+    except ValueError as exc:
+        parser.error(str(exc))
     args = parser.parse_args(batch_args)
     if args.workflow_thread is not None:
         if args.workflow_thread < 1:

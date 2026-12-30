@@ -1,8 +1,8 @@
-# V2.5.32 Lite — 统一命令参数与批量入口说明
+# V2.5.33 Lite — 批量入口兼容位置语言参数
 
 ## 统一的参数顺序
 
-单文件与批量入口使用一致的常用参数：线程参数可放在输入路径前面，语言统一用 `--language`。
+单文件与批量入口的常用参数保持一致。批量入口现在也兼容旧式位置语言参数：在所有输入来源之后直接写 `English`、`Japanese` 或 `Korean`；也可继续使用 `--language English`。两种语言写法二选一。
 
 ```cmd
 ASR_workflow.bat --thread 14 "G:\movie\H\English\sample.mkv" --language english
@@ -16,7 +16,7 @@ ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english --
 |---|---|
 | `SOURCE` | 文件、文件夹或通配符；可传多个来源 |
 | `--thread N` / `--threads N` | 每个文件使用的 ASR 线程数；可放在 SOURCE 前或后 |
-| `--language` | 每个来源统一使用的语音语言：English、Japanese、Korean，也支持 en/ja/ko |
+| `LANGUAGE` 或 `--language LANGUAGE` | 每个来源统一使用的语音语言：English、Japanese、Korean，也支持 en/ja/ko；位置语言写在所有输入来源之后，两种写法二选一 |
 | `--recursive` | 递归扫描子目录 |
 | `--extensions` | 自定义扩展名列表，例如 `.mkv,.mp4,.wav`；`*` 表示任何扩展名 |
 | `--stop-on-error` | 当前文件返回非零退出码时停止队列；默认失败后继续 |
@@ -27,10 +27,10 @@ ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english --
 ## 更多示例
 
 ```cmd
-ASR_batch.bat --thread 8 "D:\Videos" --language Japanese
-ASR_batch.bat --thread 8 "D:\Videos" --language Japanese --recursive
+ASR_batch.bat --thread 8 "D:\Videos" Japanese
+ASR_batch.bat --thread 8 "D:\Videos" Japanese --recursive
 ASR_batch.bat --thread 8 "D:\Videos\a*.mkv" --language Japanese
-ASR_batch.bat --thread 8 "D:\Videos\*.mkv" "E:\Archive\*.mp4" --language English
+ASR_batch.bat --thread 8 "D:\Videos\*.mkv" "E:\Archive\*.mp4" English
 ASR_batch.bat --thread 8 "D:\Videos" --language English --extensions .mkv,.mp4,.wav
 ASR_batch.bat --thread 8 "D:\Videos" --language Korean --recursive --dry-run
 ```
@@ -57,6 +57,8 @@ ASR_batch.bat "D:\Videos" --language English -- --thread 8
 6. 所有输入文件依次运行，绝不并发启动多个完整模型任务。
 7. 默认失败后继续；汇总 JSON 中分别记录 `failed`、`success`、`not_run`。
 8. Ctrl+C 会停止当前任务并记录已完成与未运行项目；各单文件任务仍可使用既有断点续接。
+9. 位置语言参数必须放在所有输入来源之后、批量参数区内（即 `--` 之前）；与 `--language` 同时使用会报错。
+10. 如果当前工作目录中确实存在名为 `English`、`Japanese` 或 `Korean` 的文件/目录，会优先把它当作输入来源；有歧义时可改用显式的 `--language`。
 
 ## 每批输出
 

@@ -1,6 +1,6 @@
-# ASR Workflow Unified — V2.5.32 Lite
+# ASR Workflow Unified — V2.5.33 Lite
 
-**V2.5.32 Lite 统一了单文件与批量入口的常用参数顺序。** 两个入口都支持在路径前后直接写 `--thread N`，并统一使用 `--language English/Japanese/Korean`。单文件识别、三语管线、QA/Rumble、翻译修复和断点续接仍沿用原有实现。
+**V2.5.33 Lite 统一了单文件与批量入口的常用参数顺序。** 两个入口都支持在路径前后直接写 `--thread N`，并统一使用 `--language English/Japanese/Korean`。单文件识别、三语管线、QA/Rumble、翻译修复和断点续接仍沿用原有实现。
 
 ## 批量处理
 
@@ -12,8 +12,8 @@
 
 ```cmd
 ASR_workflow.bat --thread 14 "D:\Videos\sample.mkv" --language English
-ASR_batch.bat --thread 14 "D:\Videos" --language English
-ASR_batch.bat --thread 14 "D:\Videos" --language English --recursive
+ASR_batch.bat --thread 14 "D:\Videos" English
+ASR_batch.bat --thread 14 "D:\Videos" English --recursive
 ```
 
 需要扫描子文件夹时，只需额外加 `--recursive`。线程数 `--thread 14` 不再需要放进额外的 `--` 分隔符后面。
@@ -21,10 +21,10 @@ ASR_batch.bat --thread 14 "D:\Videos" --language English --recursive
 ## 批量处理示例
 
 ```cmd
-ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" English
 ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english --recursive
 ASR_batch.bat --thread 14 "D:\Videos\a*.mkv" --language Japanese
-ASR_batch.bat --thread 8 "D:\Videos\*.mkv" "E:\Archive\*.mp4" --language English
+ASR_batch.bat --thread 8 "D:\Videos\*.mkv" "E:\Archive\*.mp4" English
 ASR_batch.bat --thread 8 "D:\Videos" --language Korean --extensions .mkv,.mp4,.wav
 ASR_batch.bat --thread 8 "D:\Videos" --language English --stop-on-error
 ASR_batch.bat --thread 8 "D:\Videos" --language Japanese --recursive --dry-run
@@ -36,7 +36,7 @@ ASR_batch.bat --thread 8 "D:\Videos" --language Japanese --recursive --dry-run
 ASR_batch.bat --thread 14 "D:\Videos" --language English -- --rumble off --translation on
 ```
 
-旧版写法 `ASR_batch.bat "D:\Videos" --language English -- --thread 14` 仍兼容。
+旧版写法 `ASR_batch.bat "D:\Videos" --language English -- --thread 14` 仍兼容。位置语言与 `--language` 不能同时使用；位置语言须写在全部来源之后、`--` 之前。若存在同名的相对文件/目录，程序优先将其视为来源。
 
 ## 旧单文件命令仍兼容
 

@@ -1,10 +1,10 @@
-name: Build V2.5.32 Lite ZIP
+name: Build V2.5.33 Lite ZIP
 
 on:
   push:
     branches:
       - main
-      - feature/asr-batch-processing-v2_5_32
+      - feature/asr-batch-processing-v2_5_33
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
           root = pathlib.Path(".")
           dist = root / "dist"
           dist.mkdir(exist_ok=True)
-          zip_path = dist / "ASR_workflow_unified_v2_5_32_Lite_Batch_Complete.zip"
+          zip_path = dist / "ASR_workflow_unified_v2_5_33_Lite_Batch_Complete.zip"
           excluded_dirs = {".git", ".github", "__pycache__", ".pytest_cache", "dist"}
           excluded_names = {"ASR_config.json", "PACKAGE_MANIFEST.json"}
           files = []
@@ -65,7 +65,7 @@ jobs:
                   entries.append({"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
               manifest = {
                   "package": zip_path.name,
-                  "version": "2.5.32",
+                  "version": "2.5.33",
                   "source_commit": os.environ.get("GITHUB_SHA", ""),
                   "file_count": len(entries),
                   "files": entries,
@@ -87,9 +87,9 @@ jobs:
       - name: Upload complete Lite ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: ASR_workflow_unified_v2_5_32_Lite_Batch_Complete
+          name: ASR_workflow_unified_v2_5_33_Lite_Batch_Complete
           path: |
-            dist/ASR_workflow_unified_v2_5_32_Lite_Batch_Complete.zip
-            dist/ASR_workflow_unified_v2_5_32_Lite_Batch_Complete.zip.sha256
+            dist/ASR_workflow_unified_v2_5_33_Lite_Batch_Complete.zip
+            dist/ASR_workflow_unified_v2_5_33_Lite_Batch_Complete.zip.sha256
           if-no-files-found: error
           retention-days: 30

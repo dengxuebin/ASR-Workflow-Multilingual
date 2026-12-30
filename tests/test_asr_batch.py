@@ -68,6 +68,42 @@ class BatchDiscoveryTests(unittest.TestCase):
         self.assertEqual(args.workflow_thread, 14)
         self.assertEqual(args.sources, [str(self.root)])
 
+    def test_batch_positional_language_after_source(self):
+        raw = ['--thread', '14', str(self.root), 'English']
+        args = ASR_batch.build_parser().parse_args(ASR_batch.normalize_position_language(raw))
+        self.assertEqual(args.workflow_thread, 14)
+        self.assertEqual(args.sources, [str(self.root)])
+        self.assertEqual(args.language, 'English')
+
+    def test_batch_positional_language_before_trailing_options(self):
+        raw = [str(self.root), 'Japanese', '--recursive', '--thread', '8']
+        args = ASR_batch.build_parser().parse_args(ASR_batch.normalize_position_language(raw))
+        self.assertEqual(args.sources, [str(self.root)])
+        self.assertEqual(args.language, 'Japanese')
+        self.assertTrue(args.recursive)
+        self.assertEqual(args.workflow_thread, 8)
+
+    def test_batch_positional_language_multiple_sources(self):
+        raw = [str(self.root), str(self.root / '*.mkv'), 'English']
+        args = ASR_batch.build_parser().parse_args(ASR_batch.normalize_position_language(raw))
+        self.assertEqual(args.sources, [str(self.root), str(self.root / '*.mkv')])
+        self.assertEqual(args.language, 'English')
+
+    def test_existing_language_named_directory_is_kept_as_source(self):
+        named = self.root / 'English'
+        named.mkdir()
+        raw = [str(named)]
+        self.assertEqual(ASR_batch.normalize_position_language(raw), raw)
+
+    def test_report_dir_value_is_not_mistaken_for_language(self):
+        raw = ['--report-dir', 'English', str(self.root)]
+        self.assertEqual(ASR_batch.normalize_position_language(raw), raw)
+
+    def test_positional_and_option_language_cannot_be_mixed(self):
+        raw = [str(self.root), 'English', '--language', 'Japanese']
+        with self.assertRaises(ValueError):
+            ASR_batch.normalize_position_language(raw)
+
     def test_single_file_unified_language_option(self):
         args = ASR_workflow.build_parser().parse_args(['--thread', '14', str(self.root / 'a.mkv'), '--language', 'english'])
         self.assertEqual(args.threads, 14)
