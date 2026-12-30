@@ -117,7 +117,7 @@ def build_parser():
         description="批量调度文件、文件夹或通配符；每个文件独立调用原 ASR_workflow.py，默认串行。",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
         epilog=("统一参数写法（--language 和末尾位置语言二选一）：\n"
-                '  ASR_batch.bat --thread 8 "D:\\Videos" --language Japanese --recursive\n'
+                '  ASR_batch.bat --thread 8 "D:\\Videos" Japanese --recursive\n'
                 '  ASR_batch.bat --thread 8 "D:\\Videos\\a*.mkv" --language Japanese\n'
                 '  ASR_batch.bat --thread 8 "D:\\Videos\\*.mkv" "E:\\Archive\\*.mp4" --language English\n'
                 "原单文件工作流的其他高级参数仍可写在 -- 之后；--thread 可直接放在输入路径前后。"))

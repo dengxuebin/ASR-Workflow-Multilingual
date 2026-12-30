@@ -6,8 +6,8 @@
 
 ```cmd
 ASR_workflow.bat --thread 14 "G:\movie\H\English\sample.mkv" --language english
-ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english
-ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" --language english --recursive
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" English
+ASR_batch.bat --thread 14 "G:\movie\H\English\Ashley Lane" English --recursive
 ```
 
 ## 批量入口参数

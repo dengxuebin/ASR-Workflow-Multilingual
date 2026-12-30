@@ -1,6 +1,6 @@
 # ASR Workflow Unified — V2.5.33 Lite
 
-**V2.5.33 Lite 统一了单文件与批量入口的常用参数顺序。** 两个入口都支持在路径前后直接写 `--thread N`，并统一使用 `--language English/Japanese/Korean`。单文件识别、三语管线、QA/Rumble、翻译修复和断点续接仍沿用原有实现。
+**V2.5.33 Lite 让批量入口也兼容旧式位置语言参数。** 批量命令可在全部输入来源之后直接写 `English` / `Japanese` / `Korean`，也可继续使用 `--language English`；线程参数 `--thread N` 仍可放在输入路径前后。单文件识别、三语管线、QA/Rumble、翻译修复和断点续接仍沿用原有实现。
 
 ## 批量处理
 

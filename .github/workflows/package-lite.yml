@@ -76,7 +76,7 @@ jobs:
               assert bad is None, f"ZIP CRC failure: {bad}"
               names = set(z.namelist())
               required = {"ASR_workflow.py", "ASR_workflow.bat", "ASR_batch.py", "ASR_batch.bat",
-                          "README.md", "README_BATCH.md", "RELEASE_NOTES_V2_5_32.md", "PACKAGE_MANIFEST.json"}
+                          "README.md", "README_BATCH.md", "RELEASE_NOTES_V2_5_33.md", "PACKAGE_MANIFEST.json"}
               assert required <= names, f"Missing package files: {required - names}"
               assert len(names) >= 25, f"Unexpectedly small package: {len(names)} files"
           digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
