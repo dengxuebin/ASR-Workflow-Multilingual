@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """Unified local multilingual ASR entry point (English / Japanese / Korean)."""
 from __future__ import annotations
-import argparse, datetime as _dt, json, os, re, subprocess, sys, time
+import argparse, datetime as _dt, glob, json, os, re, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "2.5.32"
+VERSION = "2.5.34"
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "ASR_config.json"
 
@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     cfg = _load_config(); models = cfg.get("models", {})
     p = argparse.ArgumentParser(
         prog="ASR_workflow.bat",
-        description="统一本地多语言字幕工作流：ASR → QA/Rumble → PLaMo → 中文/双语字幕；默认断点续接。",
+        description="统一本地多语言字幕工作流；多个来源/目录/通配符自动串行批量处理，单文件仍走原流程。",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
         epilog=("示例：\n"
                 '  ASR_workflow.bat "C:\\Videos\\clip.mp4" English --threads 8 --whisper-rescue off\n'
@@ -250,11 +250,105 @@ def _model_tool_mode(argv: list[str]) -> int | None:
         if opt.reference_srt: cmd += ["--reference-srt", str(Path(opt.reference_srt).expanduser().resolve())]
     return subprocess.run(cmd, cwd=str(ROOT), check=False).returncode
 
+
+_BATCH_VALUE_OPTIONS = {"--thread", "--threads", "--language", "--extensions", "--report-dir"}
+_BATCH_FLAG_OPTIONS = {"--recursive", "--stop-on-error", "--dry-run"}
+
+
+def _route_multi_source_batch(argv: list[str]) -> list[str] | None:
+    """Route multiple sources, folders or wildcard patterns through ASR_batch."""
+    parser = build_parser()
+    option_actions = parser._option_string_actions
+    sources: list[str] = []
+    batch_options: list[str] = []
+    workflow_options: list[str] = []
+    explicit_language = False
+    i = 0
+
+    while i < len(argv):
+        token = str(argv[i])
+        if token == "--":
+            workflow_options.extend(argv[i + 1:])
+            break
+
+        if token.startswith("-"):
+            option, has_inline_value, _inline_value = token.partition("=")
+            if option in _BATCH_VALUE_OPTIONS:
+                batch_options.append(token)
+                if option == "--language":
+                    explicit_language = True
+                if not has_inline_value:
+                    if i + 1 < len(argv):
+                        batch_options.append(str(argv[i + 1]))
+                        i += 2
+                    else:
+                        workflow_options.append(token)
+                        i += 1
+                else:
+                    i += 1
+                continue
+
+            if option in _BATCH_FLAG_OPTIONS:
+                batch_options.append(token)
+                i += 1
+                continue
+
+            workflow_options.append(token)
+            action = option_actions.get(option)
+            if not has_inline_value and action is not None and action.nargs is None:
+                if i + 1 < len(argv):
+                    workflow_options.append(str(argv[i + 1]))
+                    i += 2
+                else:
+                    i += 1
+            elif not has_inline_value and action is not None and isinstance(action.nargs, int):
+                count = max(0, action.nargs)
+                workflow_options.extend(str(x) for x in argv[i + 1:i + 1 + count])
+                i += 1 + count
+            else:
+                i += 1
+            continue
+
+        sources.append(token)
+        i += 1
+
+    positional_language = False
+    if not explicit_language and len(sources) >= 2:
+        try:
+            _language(sources[-1])
+            positional_language = True
+        except argparse.ArgumentTypeError:
+            pass
+
+    media_sources = sources[:-1] if positional_language else list(sources)
+    looks_like_folder_or_pattern = any(
+        Path(value).expanduser().is_dir() or glob.has_magic(value)
+        for value in media_sources
+    )
+    is_batch = (
+        (explicit_language and (len(media_sources) >= 2 or looks_like_folder_or_pattern))
+        or (positional_language and (len(media_sources) >= 2 or looks_like_folder_or_pattern))
+    )
+    if not is_batch:
+        return None
+
+    batch_argv = [*batch_options, *media_sources]
+    if positional_language:
+        batch_argv.append(sources[-1])
+    if workflow_options:
+        batch_argv.extend(["--", *workflow_options])
+    return batch_argv
+
+
 def main(argv: list[str] | None = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     utility_result = _model_tool_mode(raw_argv)
     if utility_result is not None:
         return utility_result
+    batch_argv = _route_multi_source_batch(raw_argv)
+    if batch_argv is not None:
+        import ASR_batch
+        return ASR_batch.main(batch_argv)
     parser=build_parser(); args=parser.parse_args(raw_argv)
     if args.language_option is not None:
         if args.language is not None and args.language != args.language_option:

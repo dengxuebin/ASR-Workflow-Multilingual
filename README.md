@@ -1,10 +1,10 @@
-# ASR Workflow Unified — V2.5.33 Lite
+# ASR Workflow Unified — V2.5.34 Lite
 
-**V2.5.33 Lite 让批量入口也兼容旧式位置语言参数。** 批量命令可在全部输入来源之后直接写 `English` / `Japanese` / `Korean`，也可继续使用 `--language English`；线程参数 `--thread N` 仍可放在输入路径前后。单文件识别、三语管线、QA/Rumble、翻译修复和断点续接仍沿用原有实现。
+**V2.5.34 Lite 让 `ASR_workflow.bat` 本身支持多来源批量调用。** 多个文件/通配符、单个目录或单个通配符会自动切换到串行批量调度；单文件命令仍走原来的识别流程。语言既可放在所有来源之后写成 `English`，也可使用 `--language English`。
 
 ## 批量处理
 
-新增的 `ASR_batch.bat` / `ASR_batch.py` 支持目录、通配符、多个输入来源、递归扫描、自定义扩展名、去重和串行处理。每批生成 JSON 总览；单个文件失败默认继续后续任务。
+`ASR_workflow.bat` 现在可直接接受多个输入来源、目录或通配符并自动串行批量处理；`ASR_batch.bat` 仍作为专用批量入口保留。支持递归扫描、自定义扩展名、去重和 JSON 批次总览；单个文件失败默认继续后续任务。
 
 ## 统一 CMD 命令写法
 

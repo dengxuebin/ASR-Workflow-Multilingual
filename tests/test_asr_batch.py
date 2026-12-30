@@ -104,6 +104,42 @@ class BatchDiscoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ASR_batch.normalize_position_language(raw)
 
+
+    def test_workflow_entry_routes_two_wildcard_sources_and_positional_language(self):
+        raw = ['--thread', '14', r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4', 'English']
+        routed = ASR_workflow._route_multi_source_batch(raw)
+        self.assertEqual(routed, ['--thread', '14', r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4', 'English'])
+
+    def test_workflow_entry_routes_multiple_sources_with_language_option(self):
+        raw = ['--thread', '14', r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4',
+               '--language', 'English']
+        routed = ASR_workflow._route_multi_source_batch(raw)
+        self.assertEqual(routed, ['--thread', '14', '--language', 'English',
+                                  r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4'])
+
+    def test_workflow_entry_routes_single_wildcard_as_batch(self):
+        raw = [r'D:\\Videos\\*.mkv', 'English']
+        self.assertEqual(ASR_workflow._route_multi_source_batch(raw),
+                         [r'D:\\Videos\\*.mkv', 'English'])
+
+    def test_workflow_entry_preserves_single_file_mode(self):
+        media = str(self.root / 'a.mkv')
+        self.assertIsNone(ASR_workflow._route_multi_source_batch([media, 'English', '--thread', '14']))
+
+    def test_workflow_entry_forwards_single_file_options_to_each_batch_item(self):
+        raw = ['--thread', '14', r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4',
+               'English', '--rumble', 'off', '--translation', 'on']
+        self.assertEqual(
+            ASR_workflow._route_multi_source_batch(raw),
+            ['--thread', '14', r'D:\\Videos\\*.mkv', r'E:\\Archive\\*.mp4',
+             'English', '--', '--rumble', 'off', '--translation', 'on']
+        )
+
+    def test_workflow_entry_routes_existing_directory_as_batch(self):
+        raw = [str(self.root), 'English']
+        self.assertEqual(ASR_workflow._route_multi_source_batch(raw),
+                         [str(self.root), 'English'])
+
     def test_single_file_unified_language_option(self):
         args = ASR_workflow.build_parser().parse_args(['--thread', '14', str(self.root / 'a.mkv'), '--language', 'english'])
         self.assertEqual(args.threads, 14)
