@@ -40,7 +40,7 @@ jobs:
           test "${#ZIP_FILES[@]}" -eq 1 || { echo "Expected exactly one ZIP in ${ASSET_DIR}"; exit 1; }
           test "${#SHA_FILES[@]}" -eq 1 || { echo "Expected exactly one ZIP checksum in ${ASSET_DIR}"; exit 1; }
           test -s "${ASSET_DIR}/RELEASE_NOTES.md" || { echo "Missing release notes"; exit 1; }
-          sha256sum -c "${SHA_FILES[0]}"
+          ( cd "${ASSET_DIR}" && sha256sum -c "${SHA_FILES[0]##*/}" )
           python - "${ZIP_FILES[0]}" "${RELEASE_TAG#v}" <<'PY'
           import json, pathlib, sys, zipfile
           archive = pathlib.Path(sys.argv[1])
@@ -65,6 +65,11 @@ jobs:
                   )
               if manifest.get("archive_name") != archive.name:
                   raise SystemExit("Manifest archive_name does not match the ZIP filename")
+              defaults_version = manifest.get("configuration_defaults", {}).get("version")
+              if defaults_version != version:
+                  raise SystemExit(
+                      f"Configuration defaults version {defaults_version!r} does not match tag {version!r}"
+                  )
           print(f"Validated {archive.name} for version {version}")
           PY
           echo "asset_dir=${ASSET_DIR}" >> "$GITHUB_OUTPUT"
