@@ -107,6 +107,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.ref_name }}
           name: ASR Workflow Unified ${{ github.ref_name }} Lite
           body_path: release-assets/${{ github.ref_name }}/RELEASE_NOTES.md
