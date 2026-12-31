@@ -1,0 +1,111 @@
+name: Publish ASR Workflow Lite GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v2.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asr-lite-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate release package, manifest and checksum
+        id: package
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ASSET_DIR="release-assets/${RELEASE_TAG}"
+          test -d "${ASSET_DIR}" || { echo "Missing ${ASSET_DIR}"; exit 1; }
+          shopt -s nullglob
+          ZIP_FILES=("${ASSET_DIR}"/*.zip)
+          SHA_FILES=("${ASSET_DIR}"/*.zip.sha256)
+          test "${#ZIP_FILES[@]}" -eq 1 || { echo "Expected exactly one ZIP in ${ASSET_DIR}"; exit 1; }
+          test "${#SHA_FILES[@]}" -eq 1 || { echo "Expected exactly one ZIP checksum in ${ASSET_DIR}"; exit 1; }
+          test -s "${ASSET_DIR}/RELEASE_NOTES.md" || { echo "Missing release notes"; exit 1; }
+          sha256sum -c "${SHA_FILES[0]}"
+          python - "${ZIP_FILES[0]}" "${RELEASE_TAG#v}" <<'PY'
+          import json, pathlib, sys, zipfile
+          archive = pathlib.Path(sys.argv[1])
+          version = sys.argv[2]
+          with zipfile.ZipFile(archive) as zf:
+              bad = zf.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC failure: {bad}")
+              names = set(zf.namelist())
+              required = {
+                  "ASR_workflow.py", "ASR_workflow.bat", "ASR_batch.py",
+                  "ASR_batch.bat", "README.md", "PACKAGE_MANIFEST.json",
+                  "ASR_config.example.json", "speech_cpp_adapter.py",
+              }
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"Missing required package files: {sorted(missing)}")
+              manifest = json.loads(zf.read("PACKAGE_MANIFEST.json"))
+              if manifest.get("version") != f"{version} Lite":
+                  raise SystemExit(
+                      f"Manifest version {manifest.get('version')!r} does not match tag {version!r}"
+                  )
+              if manifest.get("archive_name") != archive.name:
+                  raise SystemExit("Manifest archive_name does not match the ZIP filename")
+          print(f"Validated {archive.name} for version {version}")
+          PY
+          echo "asset_dir=${ASSET_DIR}" >> "$GITHUB_OUTPUT"
+          echo "zip_file=${ZIP_FILES[0]}" >> "$GITHUB_OUTPUT"
+          echo "sha_file=${SHA_FILES[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check pytest
+
+      - name: Extract and compile package
+        shell: bash
+        env:
+          ZIP_FILE: ${{ steps.package.outputs.zip_file }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/asr-lite-package"
+          unzip -q "$ZIP_FILE" -d "$RUNNER_TEMP/asr-lite-package"
+          python -m compileall -q "$RUNNER_TEMP/asr-lite-package"
+
+      - name: Run complete regression suite
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/asr-lite-package"
+          python -m pytest -q tests
+
+      - name: Verify command-line entry points
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/asr-lite-package"
+          python ASR_workflow.py --version
+          python ASR_workflow.py --help > /dev/null
+          python ASR_batch.py --version
+          python ASR_batch.py --help > /dev/null
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ASR Workflow Unified ${{ github.ref_name }} Lite
+          body_path: release-assets/${{ github.ref_name }}/RELEASE_NOTES.md
+          files: |
+            release-assets/${{ github.ref_name }}/*.zip
+            release-assets/${{ github.ref_name }}/*.zip.sha256
+          make_latest: true
